@@ -39,6 +39,13 @@ DRDO_RESTRICTION = (
     "information beyond 'DRDO environment' must not be shared in resumes or interviews."
 )
 
+# User cannot name the DRDO document platform publicly
+PLATFORM_NAMING_RESTRICTION = (
+    "The internal platform name must not be disclosed in resumes, applications, interviews, or "
+    "outreach. Refer to it only as 'Production AI Document Processing Platform (DRDO)' or describe "
+    "the work generically."
+)
+
 CANDIDATE = {
     "name": "Parth Pahwa",
     "current_role": "AI Data Science Engineer",  # user answer: LinkedIn title
@@ -134,7 +141,22 @@ EXPERIENCE = [
 
 PROJECTS = [
     {
-        "name": "Anuvaad v3",
+        "name": "CareerOS — Personal AI Career Operating System",
+        "role": "Sole architect & developer",
+        "description": (
+            "Conversational, local-first AI career manager that discovers jobs, scores them against real "
+            "experience, explains every decision, and prepares applications — with human approval gates for "
+            "consequential actions. Multi-agent architecture (orchestrator + hunter/analyst/resume/application "
+            "agents), LangGraph workflows, evidence-grounded generation (every candidate-facing claim retrieved "
+            "from an Evidence Bank via pgvector semantic search), FastAPI + React dashboard with live agent "
+            "activity, JWT auth, and full audit logging of every agent action."
+        ),
+        "technologies": ["Python", "FastAPI", "LangGraph", "React", "TypeScript", "PostgreSQL", "pgvector", "Docker", "JWT Auth", "Alembic", "bge-m3 Embeddings", "GLM LLM"],
+        "context": "Personal project (ongoing)",
+        "featured": True,
+    },
+    {
+        "name": "Production AI Document Platform",
         "role": "End-to-end owner (production AI document platform)",
         "description": (
             "Production AI document-processing platform at DRDO: local LLM inference, agentic orchestration "
@@ -143,6 +165,7 @@ PROJECTS = [
         ),
         "technologies": ["Python", "LangGraph", "RAG", "vLLM/local LLM", "OCR", "FastAPI", "Django", "SQL", "Docker", "Linux", "PyTorch", "Transformers", "GPU/CPU optimization"],
         "context": "Ally Wiredsoft @ DRDO",
+        "featured": False,
     },
     {
         "name": "SOC Analyst Assistant",
@@ -155,6 +178,7 @@ PROJECTS = [
         ),
         "technologies": ["Python", "FastAPI", "LLM Agents", "React", "Docker", "Linux", "Elasticsearch/Wazuh", "OpenCTI"],
         "context": "Featured project (resume)",
+        "featured": False,
     },
     {
         "name": "Agentic Lead Qualification POC",
@@ -166,6 +190,7 @@ PROJECTS = [
         ),
         "technologies": ["LangGraph", "SQL", "Python", "Agentic AI"],
         "context": "Eucloid Data Solutions",
+        "featured": False,
     },
     {
         "name": "Government Chatbot (AI Interventions in Government & Public Sector)",
@@ -176,6 +201,7 @@ PROJECTS = [
         ),
         "technologies": ["React", "Django", "LLM", "RAG", "Fine-tuning"],
         "context": "EY",
+        "featured": False,
     },
     {
         "name": "Data Enrichment Pipelines (Fortune 500 account)",
@@ -186,13 +212,14 @@ PROJECTS = [
         ),
         "technologies": ["Python", "n8n", "LLM", "SQL"],
         "context": "Eucloid Data Solutions",
+        "featured": False,
     },
 ]
 
 SKILLS = [
     # (name, category, proficiency, years) — proficiency from resume framing; conservative
-    ("Python", "Programming", "expert", "3"),
-    ("SQL", "Data", "advanced", "2.5"),
+    ("Python", "Programming", "expert", "7"),
+    ("SQL", "Data", "advanced", "6"),
     ("FastAPI", "Backend", "advanced", "2"),
     ("Django", "Backend", "advanced", "2"),
     ("REST APIs", "Backend", "advanced", "2.5"),
@@ -208,16 +235,16 @@ SKILLS = [
     ("Local LLM Serving", "LLM/GenAI", "advanced", "1"),
     ("vLLM", "Infrastructure", "advanced", "1"),
     ("Transformers", "LLM/GenAI", "advanced", "2"),
-    ("PyTorch", "ML/DL", "advanced", "2"),
-    ("Machine Learning", "ML/DL", "advanced", "2.5"),
-    ("Deep Learning", "ML/DL", "advanced", "2"),
-    ("Computer Vision", "ML/DL", "intermediate", "2"),
-    ("NLP", "ML/DL", "advanced", "2"),
+    ("PyTorch", "ML/DL", "advanced", "4"),
+    ("Machine Learning", "ML/DL", "advanced", "6"),
+    ("Deep Learning", "ML/DL", "advanced", "5"),
+    ("Computer Vision", "ML/DL", "intermediate", "5"),
+    ("NLP", "ML/DL", "advanced", "5"),
     ("CUDA", "Infrastructure", "intermediate", "1.5"),
     ("GPU Computing", "Infrastructure", "advanced", "1.5"),
     ("Docker", "DevOps", "advanced", "2"),
     ("Linux", "DevOps", "advanced", "2.5"),
-    ("Git", "Tooling", "advanced", "3"),
+    ("Git", "Tooling", "advanced", "6"),
     ("On-premise AI Infrastructure", "Infrastructure", "advanced", "1"),
     ("HITL Workflows", "AI Systems", "advanced", "1"),
     ("AI Evaluation", "AI Systems", "intermediate", "1.5"),
@@ -254,13 +281,13 @@ EDUCATION = [
 
 # Evidence Bank: every claim grounded in resume/LinkedIn text, keyed by skill
 EVIDENCE = [
-    ("RAG", "Built and worked with retrieval-augmented generation systems in production GenAI pipelines, including citation-aware multilingual chatbot solutions.", "Anuvaad v3 / Gov chatbot", "DRDO / EY", "advanced", ["RAG", "retrieval", "LLM"], True, None),
-    ("LangGraph", "Built agentic orchestration with LangGraph — multi-step agent workflows, SQL-backed pipelines, production agentic systems.", "Anuvaad v3 / Lead Qual POC", "DRDO / Eucloid", "advanced", ["LangGraph", "agentic", "orchestration"], True, None),
+    ("RAG", "Built and worked with retrieval-augmented generation systems in production GenAI pipelines, including citation-aware multilingual chatbot solutions.", "Production AI Document Platform / Gov chatbot", "DRDO / EY", "advanced", ["RAG", "retrieval", "LLM"], True, None),
+    ("LangGraph", "Built agentic orchestration with LangGraph — multi-step agent workflows, SQL-backed pipelines, production agentic systems.", "Production AI Document Platform / Lead Qual POC", "DRDO / Eucloid", "advanced", ["LangGraph", "agentic", "orchestration"], True, None),
     ("LangChain", "Hands-on LangChain development; LangChain Essentials certification; agent orchestration in production.", "Multiple", "DRDO / EY", "advanced", ["LangChain", "agents"], True, None),
-    ("Local LLM Serving", "Local model serving and on-premise LLM inference (vLLM) on GPU infrastructure in a secure environment.", "Anuvaad v3", "DRDO", "advanced", ["vLLM", "local LLM", "inference"], True, DRDO_RESTRICTION),
-    ("GPU Optimization", "GPU/CPU parallelism, concurrent page/block execution and worker orchestration — reduced 20-page document processing from ~30 minutes to a few minutes; 100-page workflows in ~2-3 minutes.", "Anuvaad v3", "DRDO", "advanced", ["GPU", "parallelism", "optimization"], True, DRDO_RESTRICTION),
-    ("Document AI", "Re-engineered document-processing workflows end-to-end: OCR, translation, parallel execution, worker orchestration.", "Anuvaad v3", "DRDO", "advanced", ["document processing", "OCR", "translation"], True, DRDO_RESTRICTION),
-    ("Agentic AI", "Production agentic systems: tool-using agents, structured tool interfaces (~63 tools in SOC Assistant), HITL validation, self-correction.", "SOC Analyst Assistant / Anuvaad v3", "Personal / DRDO", "advanced", ["agents", "tools", "HITL"], True, None),
+    ("Local LLM Serving", "Local model serving and on-premise LLM inference (vLLM) on GPU infrastructure in a secure environment.", "Production AI Document Platform", "DRDO", "advanced", ["vLLM", "local LLM", "inference"], True, DRDO_RESTRICTION + " " + PLATFORM_NAMING_RESTRICTION),
+    ("GPU Optimization", "GPU/CPU parallelism, concurrent page/block execution and worker orchestration — reduced 20-page document processing from ~30 minutes to a few minutes; 100-page workflows in ~2-3 minutes.", "Production AI Document Platform", "DRDO", "advanced", ["GPU", "parallelism", "optimization"], True, DRDO_RESTRICTION + " " + PLATFORM_NAMING_RESTRICTION),
+    ("Document AI", "Re-engineered document-processing workflows end-to-end: OCR, translation, parallel execution, worker orchestration.", "Production AI Document Platform", "DRDO", "advanced", ["document processing", "OCR", "translation"], True, DRDO_RESTRICTION + " " + PLATFORM_NAMING_RESTRICTION),
+    ("Agentic AI", "Production agentic systems: tool-using agents, structured tool interfaces (~63 tools in SOC Assistant), HITL validation, self-correction.", "SOC Analyst Assistant / Production AI Document Platform", "Personal / DRDO", "advanced", ["agents", "tools", "HITL"], True, None),
     ("Backend Engineering", "Production backend APIs with FastAPI/Django, SQL databases, Docker, Linux deployment.", "Multiple", "DRDO / EY", "advanced", ["FastAPI", "Django", "backend"], True, None),
     ("Automation", "Python automation reducing ~8-9 hours of recurring manual reporting effort to ~2 seconds; n8n LLM-powered enrichment pipelines.", "Eucloid", "Eucloid", "advanced", ["automation", "python", "n8n"], True, None),
     ("Analytics", "Fortune 500 client analytics: recurring dashboards, Apache Superset SQL, Adobe Analytics, monthly business reviews end-to-end.", "Eucloid", "Eucloid", "advanced", ["analytics", "dashboards", "SQL"], True, None),
@@ -271,6 +298,7 @@ EVIDENCE = [
     ("Leadership", "Led 25+ member theatre society (President, Rangmanch NU, 5+ competition wins); led Digital Design and PR teams for 20+ large-scale events engaging 1,000+ participants.", "Rangmanch NU / ingeNUity Fest", "NIIT University", "advanced", ["leadership", "team management", "public speaking"], True, None),
     ("Data Engineering", "Databricks Certified Data Engineer Associate; LLM-powered enrichment pipelines Bronze->Silver; structured SQL-backed data pipelines.", "Eucloid / Certs", "Eucloid", "advanced", ["data engineering", "Databricks", "SQL"], True, None),
     ("Cybersecurity AI", "Agentic cybersecurity investigation platform integrating Wazuh/Elasticsearch, OpenCTI, endpoint telemetry, malware intelligence, MITRE ATT&CK (~63 tools).", "SOC Analyst Assistant", "Personal", "advanced", ["security", "SOC", "threat intelligence"], True, None),
+    ("System Design", "Designed and built an end-to-end multi-agent system: orchestrator + specialized agents, LangGraph stateful workflows, pgvector retrieval, JWT auth, audit logging, permission-gated tool execution with human approval gates.", "CareerOS", "Personal", "advanced", ["system design", "multi-agent", "orchestration"], True, None),
 ]
 
 RESUME_BULLETS = {
@@ -294,6 +322,7 @@ ANSWERS = [
     ("Describe your Generative AI experience.", "I build production GenAI systems end-to-end: at DRDO I own AI systems spanning local LLM serving, LangGraph agentic orchestration, RAG and HITL validation on on-premise GPU infrastructure. At EY I developed LLM applications (fine-tuning, prompting, RAG) including a citation-aware multilingual government chatbot on Django REST + React. I've also built agentic tooling — a SOC analyst assistant integrating ~63 structured tools across Wazuh, OpenCTI and MITRE ATT&CK.", "long", "resume+linkedin", 95),
     ("Why do you want to join this company?", "[TAILOR PER APPLICATION — grounded in JD analysis + company research]", "long", "template", 50),
     ("Describe a challenging technical project.", "Re-engineering document-processing workflows at DRDO: moved from ~30 minutes per 20-page document to minutes by designing GPU/CPU parallel page/block execution and worker orchestration — while serving LLMs locally on on-premise infrastructure and keeping human-in-the-loop validation in the loop.", "long", "resume", 95),
+    ("Describe a project you built end-to-end.", "CareerOS — a personal AI career operating system: a conversational agent that discovers jobs, scores them against my real experience, explains every recommendation, and prepares applications with human approval gates. Multi-agent architecture on LangGraph, evidence-grounded generation (every claim retrieved from an evidence bank via pgvector), FastAPI + React, full audit logging.", "long", "personal_project", 95),
 ]
 
 PREFERENCES = [
@@ -345,7 +374,7 @@ async def seed() -> None:
             exp_map[e["employer"]] = row.id
 
         # --- projects (link to experience where applicable) ---
-        exp_link = {"Anuvaad v3": "Ally Wiredsoft Solutions", "SOC Analyst Assistant": "Ally Wiredsoft Solutions",
+        exp_link = {"Production AI Document Platform": "Ally Wiredsoft Solutions", "SOC Analyst Assistant": "Ally Wiredsoft Solutions",
                     "Agentic Lead Qualification POC": "Eucloid Data Solutions",
                     "Government Chatbot (AI Interventions in Government & Public Sector)": "Ernst & Young LLP (EY)",
                     "Data Enrichment Pipelines (Fortune 500 account)": "Eucloid Data Solutions"}

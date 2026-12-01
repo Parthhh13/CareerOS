@@ -66,6 +66,7 @@ class Project(Base):
     start_date: Mapped[str | None] = mapped_column(String(32), nullable=True)
     end_date: Mapped[str | None] = mapped_column(String(32), nullable=True)
     technologies: Mapped[dict] = mapped_column(JSON, default=list)
+    featured: Mapped[bool] = mapped_column(default=False)  # top project — listed first
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=dt.datetime.utcnow)
 
 
