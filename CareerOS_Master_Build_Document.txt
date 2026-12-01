@@ -1,0 +1,2896 @@
+CAREEROS — PERSONAL AI CAREER / JOB SEARCH OPERATING SYSTEM
+===============================================================
+
+MASTER BUILD DOCUMENT FOR OPENCODE
+Version: 1.0
+Date: 2026-12-01
+
+PURPOSE
+-------
+
+Build a personal, local-first AI Career Operating System for one primary user.
+
+The system is NOT merely a job scraper, resume generator, or browser bot.
+
+The intended product is a conversational AI career manager that can:
+- understand plain-English instructions;
+- continuously discover relevant jobs;
+- normalize and deduplicate jobs;
+- analyze job descriptions;
+- score jobs against the user's real experience and preferences;
+- explain why a job is or is not a fit;
+- retrieve evidence from the user's career history;
+- generate tailored resumes and cover notes;
+- prepare application answers;
+- assist with application workflows;
+- track every application;
+- identify recruiters and prepare outreach;
+- draft emails and follow-ups;
+- monitor incoming email for application/interview events;
+- prepare interview material;
+- learn from application outcomes;
+- recommend changes to the job-search strategy.
+
+The primary UI should be a conversational dashboard.
+
+The user should be able to type instructions such as:
+
+"Find me AI Engineer jobs in Gurgaon paying at least 15 LPA."
+
+"Show me only companies where I have at least an 80% fit."
+
+"Why did you reject that Deloitte role?"
+
+"Tailor my resume for the American Express role."
+
+"Prepare the top five applications but don't submit anything."
+
+"Who should I follow up with today?"
+
+"Figure out why I haven't been getting enough interviews."
+
+"Change my search strategy based on the last 50 applications."
+
+The conversational agent is the control plane for the entire system.
+
+IMPORTANT PRODUCT PRINCIPLE
+---------------------------
+
+The system should automate repetitive work aggressively, but it should not blindly automate actions that can damage the user's reputation, violate platform rules, or submit false information.
+
+Use a human approval gate for consequential actions unless the user has explicitly enabled a permitted automation policy.
+
+Do not design around bypassing CAPTCHA, anti-bot protections, platform restrictions, rate limits, account security, or other controls.
+
+LinkedIn messaging/automation should not be implemented as a stealth bot. The system can discover relevant opportunities, research contacts, draft messages, and present them for approval. Actual sending should use permitted mechanisms and/or explicit user action.
+
+The system must never invent:
+- employers;
+- job experience;
+- technologies used;
+- years of experience;
+- certifications;
+- employment authorization;
+- salary history;
+- project details;
+- education;
+- recruiter relationships;
+- application answers.
+
+Every candidate-facing claim should be grounded in the Career Brain / Evidence Bank.
+
+===============================================================
+1. PRODUCT VISION
+===============================================================
+
+Name candidates:
+- CareerOS
+- JobPilot
+- AgentHire
+- Personal AI Career Agent
+
+Working concept:
+
+"Tell your CareerOS what you want. It figures out how to do it."
+
+The chatbot is not just a conversational wrapper around a static dashboard.
+
+It is a natural-language control interface to:
+- job discovery;
+- career memory;
+- job intelligence;
+- resume intelligence;
+- application preparation;
+- outreach;
+- tracking;
+- follow-ups;
+- interview preparation;
+- analytics.
+
+The architecture should allow the user to interact conversationally while the UI exposes structured state and agent activity.
+
+===============================================================
+2. CORE USER EXPERIENCE
+===============================================================
+
+Primary screen:
+
+---------------------------------------------------------------
+CAREER OS                                  14 agents running
+---------------------------------------------------------------
+SIDEBAR                       MAIN AREA
+
+JOBS                          Career Agent
+127 New                       Good morning.
+18 Strong                     I found 18 jobs worth considering.
+5 Applications                Strongest match:
+                              AI Engineer — American Express
+APPLICATIONS                  Fit: 94/100
+54 Active
+5 Interviews                  [Prepare it] [Show me why]
+
+INTERVIEWS                    User:
+2 Upcoming                    "Find me AI Engineer jobs paying
+                              at least 15L in Gurgaon."
+
+RESUME                        Career Agent:
+8 Versions                    Searching 23 sources...
+                              Found 143 -> 27 relevant -> 8 strong
+
+CAREER BRAIN
+JOB SEARCH
+APPLICATIONS
+OUTREACH
+INTERVIEW PREP
+---------------------------------------------------------------
+
+The user should not need to understand internal agents.
+
+Natural-language input is the main control mechanism.
+
+Examples:
+
+JOB SEARCH:
+"Find me GenAI jobs posted in the last 48 hours."
+"Only show jobs where I am an 80%+ fit."
+"Find companies in Gurgaon hiring AI engineers."
+"Search for jobs paying at least 15 LPA."
+"Find roles where AWS is preferred rather than mandatory."
+
+JOB ANALYSIS:
+"Why did you reject this?"
+"What are the hidden priorities in this JD?"
+"What are my biggest gaps?"
+"Would you apply if you were me?"
+
+RESUME:
+"Tailor my resume."
+"Make this version more ML-engineering focused."
+"Remove irrelevant experience."
+"Show me exactly what changed."
+"Use only evidence from my Career Brain."
+
+APPLICATION:
+"Prepare this application."
+"Prepare the top three but don't submit."
+"Which questions need my input?"
+"Submit the approved application."
+
+OUTREACH:
+"Find recruiters for these companies."
+"Draft messages for the recruiters where outreach makes sense."
+"Make the AmEx message less desperate."
+"Show me all messages before sending."
+
+FOLLOW-UP:
+"Who should I follow up with today?"
+"Draft all overdue follow-ups."
+
+ANALYTICS:
+"How many applications did I submit this week?"
+"What is my interview rate for GenAI roles?"
+"Why am I getting rejected?"
+"Which resume version performs best?"
+
+STRATEGY:
+"I haven't been getting enough interviews. Figure out why."
+"Change my search strategy based on the last 50 applications."
+
+===============================================================
+3. HIGH-LEVEL ARCHITECTURE
+===============================================================
+
+                         USER
+                          |
+                          v
+             +-------------------------+
+             | CONVERSATIONAL CAREER  |
+             | ORCHESTRATOR            |
+             |                         |
+             | intent                  |
+             | context                 |
+             | planning                |
+             | permissions             |
+             | memory                  |
+             +-----------+-------------+
+                         |
+       +-----------------+-----------------+
+       |                 |                 |
+       v                 v                 v
+   JOB AGENT       APPLICATION AGENT   OUTREACH AGENT
+       |                 |                 |
+       v                 v                 v
+   SEARCH/SCORE      RESUME/ATS       EMAIL/MESSAGES
+       |                 |                 |
+       +-----------------+-----------------+
+                         |
+                         v
+                  CAREER DATABASE
+                         |
+                         v
+                    CAREER BRAIN
+
+The Conversational Career Orchestrator is the "manager" or control plane.
+
+Specialized agents are workers/tools.
+
+Do NOT create one giant unrestricted autonomous agent.
+
+===============================================================
+4. RECOMMENDED TECH STACK
+===============================================================
+
+Frontend:
+- React
+- TypeScript
+- modern dark/futuristic UI
+- conversational chat interface
+- structured dashboard cards
+- live agent activity
+- approval modals
+- application review pages
+
+Backend:
+- Python
+- FastAPI
+
+Orchestration:
+- LangGraph
+
+Browser automation:
+- Playwright
+
+Database:
+- PostgreSQL
+- pgvector
+
+Local inference:
+- Ollama and/or vLLM
+- local LLM selected according to available GPU
+
+Embeddings:
+- local embedding model
+
+Document generation:
+- Python
+- DOCX and/or LaTeX/PDF pipeline
+
+Scheduling:
+- APScheduler initially
+- Celery/Redis or equivalent if scale becomes useful
+
+Authentication:
+- local authentication initially
+
+Containerization:
+- Docker
+- docker-compose for local services
+
+Observability:
+- structured logs
+- agent traces
+- workflow state
+- action history
+- errors
+- model/tool latency
+- token usage where relevant
+
+Optional notifications:
+- email
+- Telegram or another user-controlled notification channel
+
+===============================================================
+5. LOCAL-FIRST / PRIVACY PRINCIPLE
+===============================================================
+
+The user's career data is sensitive.
+
+Prefer local models for:
+- candidate profile;
+- resume;
+- experience;
+- evidence;
+- application history;
+- salary information;
+- answer bank;
+- recruiter notes;
+- personal preferences;
+- scoring;
+- JD extraction;
+- classification;
+- resume tailoring;
+- answer generation;
+- embeddings;
+- email classification.
+
+External services may be used where they materially improve:
+- public web research;
+- job discovery;
+- company research;
+- high-quality rewriting;
+- permitted APIs.
+
+The system should have a configurable model routing layer:
+
+LOCAL_MODEL
+CLOUD_MODEL
+EMBEDDING_MODEL
+VISION_MODEL
+
+Each task should be able to select the appropriate model.
+
+===============================================================
+6. CAREER BRAIN
+===============================================================
+
+This is the foundation.
+
+The Career Brain is a structured representation of the user's professional identity.
+
+Candidate profile should contain:
+
+candidate:
+  name
+  target_roles
+  target_locations
+  target_salary
+  preferred_salary
+  stretch_salary
+  current_role
+  experience
+  notice_period
+  education
+  certifications
+  skills
+  domain_preferences
+  company_preferences
+  work_mode_preferences
+  relocation_preferences
+
+Example target roles:
+- AI Engineer
+- GenAI Engineer
+- Applied AI Engineer
+- ML Engineer
+- AI/ML Engineer
+- Agentic AI Engineer
+- LLM Engineer
+- AI Product Engineer
+
+Target locations:
+- Gurgaon
+- Delhi NCR
+- Bangalore
+- Hyderabad
+- Pune
+- Remote India
+
+Salary:
+- minimum: 15 LPA
+- preferred: 18 LPA
+- stretch: 25 LPA
+
+These are examples and should be configurable through the chat interface.
+
+===============================================================
+7. EVIDENCE BANK
+===============================================================
+
+The Evidence Bank prevents hallucinated resume/application claims.
+
+Every skill/experience should be backed by evidence.
+
+Example:
+
+EXPERIENCE
+  DRDO / AI Engineer
+    - Anuvaad v3
+    - LangGraph
+    - RAG
+    - local LLM
+    - OCR
+    - translation
+    - GPU optimization
+    - backend integration
+    - document processing
+
+  Euclid
+    - analytics
+    - Python
+    - dashboards
+    - automation
+
+  EY
+    - RAG
+    - LLM
+    - chatbot
+    - fine-tuning
+
+Each evidence item should contain:
+- skill/topic;
+- evidence text;
+- project;
+- employer/context;
+- proficiency;
+- duration if known;
+- keywords;
+- resume bullet candidates;
+- source;
+- confidence;
+- restrictions if any.
+
+Example schema:
+
+{
+  "skill": "RAG",
+  "evidence": "Built and worked with retrieval-augmented generation systems...",
+  "project": "Project X",
+  "context": "EY",
+  "proficiency": "advanced",
+  "keywords": ["RAG", "retrieval", "LLM"],
+  "verified": true
+}
+
+The resume generator must retrieve from this bank.
+
+It must NOT invent evidence.
+
+===============================================================
+8. CAREER MEMORY
+===============================================================
+
+Career memory is different from conversation memory.
+
+Store persistent facts/preferences such as:
+- target roles;
+- minimum salary;
+- preferred locations;
+- roles to avoid;
+- preferred industries;
+- preferred company size;
+- preferred resume positioning;
+- preferred communication style;
+- application decisions;
+- answers previously given to recurring application questions.
+
+Example:
+
+USER PREFERENCES
+
+Target:
+AI Engineer
+GenAI Engineer
+Applied AI
+
+Salary:
+15 LPA minimum
+18 LPA target
+
+Locations:
+Gurgaon preferred
+Delhi NCR preferred
+Bangalore acceptable
+
+Avoid:
+SOC
+pure analytics
+generic support
+
+Strong evidence:
+RAG
+LangGraph
+LLMs
+GPU
+OCR
+document AI
+backend
+production deployment
+
+Weak areas:
+Cloud
+Kubernetes
+
+The system should update preferences only when:
+- user explicitly changes them; or
+- a learning system proposes a change and user approves it.
+
+===============================================================
+9. JOB DISCOVERY ENGINE
+===============================================================
+
+Continuously discover relevant jobs.
+
+Potential sources:
+- company career pages;
+- Greenhouse;
+- Lever;
+- Ashby;
+- Workday;
+- SmartRecruiters;
+- other ATS systems;
+- LinkedIn for discovery;
+- Naukri;
+- Indeed;
+- Wellfound;
+- Foundit;
+- Hirist;
+- recruiter/company posts;
+- other permitted sources.
+
+Use permitted access methods.
+
+Do not design around bypassing platform protections.
+
+Create source adapters.
+
+Architecture:
+
+JobSource
+  |
+  +-- GreenhouseSource
+  +-- LeverSource
+  +-- AshbySource
+  +-- WorkdaySource
+  +-- CompanyCareerPageSource
+  +-- JobBoardSource
+  +-- OtherPermittedSource
+
+Every source should return a common Job object.
+
+===============================================================
+10. JOB NORMALIZATION
+===============================================================
+
+All jobs become one standard schema.
+
+Example:
+
+{
+  "job_id": "...",
+  "company": "American Express",
+  "title": "AI Engineer",
+  "location": "Gurugram",
+  "salary": "...",
+  "experience": "2-4 years",
+  "employment": "Full Time",
+  "source": "company_ats",
+  "description": "...",
+  "requirements": [],
+  "preferred": [],
+  "skills": [],
+  "application_url": "...",
+  "discovered_at": "...",
+  "deadline": "...",
+  "status": "NEW"
+}
+
+Internal job ID should remain stable.
+
+===============================================================
+11. DUPLICATE DETECTION
+===============================================================
+
+The same job may appear on:
+- LinkedIn;
+- Naukri;
+- company site;
+- another aggregator.
+
+Use deterministic and semantic deduplication.
+
+Signals:
+- company;
+- title;
+- location;
+- application URL;
+- normalized description;
+- requirements;
+- embedding similarity.
+
+Example:
+
+same_company = 0.98
+same_title = 0.87
+same_description = 0.93
+same_location = 1.00
+
+Result:
+ONE JOB.
+
+The system should preserve all source references under the same canonical job.
+
+===============================================================
+12. JD INTELLIGENCE AGENT
+===============================================================
+
+Analyze every relevant JD.
+
+Output:
+- actual role summary;
+- must-have requirements;
+- preferred requirements;
+- hidden priorities;
+- technical stack;
+- seniority;
+- domain;
+- responsibilities;
+- likely interview topics;
+- candidate gaps;
+- strongest evidence matches;
+- suspicious requirements;
+- application strategy.
+
+Example:
+
+ROLE SUMMARY:
+What they actually need:
+- production LLM systems
+- RAG
+- backend
+- deployment
+- evaluation
+
+Hidden priorities:
+1. Production AI
+2. Backend engineering
+3. LLM systems
+4. Cloud
+
+Candidate strengths:
+- RAG
+- LangGraph
+- local LLM
+- GPU deployment
+- backend
+- document AI
+
+Candidate gaps:
+- AWS
+- Kubernetes
+
+Recommendation:
+APPLY
+
+===============================================================
+13. JOB FIT SCORING
+===============================================================
+
+Use a hybrid deterministic + LLM scoring system.
+
+Example dimensions:
+
+Technical Match             92%
+Experience Match             78%
+Education Match             100%
+Location Match               100%
+Salary Match                  85%
+Domain Match                  90%
+Seniority Match               65%
+Keyword Match                 94%
+
+Overall:
+88/100
+
+Suggested thresholds:
+90-100:
+GREEN — strong apply
+
+80-89:
+GREEN — apply/review
+
+70-79:
+YELLOW — manual review
+
+<70:
+RED — generally reject
+
+Thresholds must be configurable.
+
+IMPORTANT:
+Do not reject a role merely because the candidate lacks a preferred skill.
+
+Separate:
+- hard requirements;
+- preferred requirements;
+- transferable skills;
+- seniority risk.
+
+Example:
+
+JD:
+2+ years
+Python
+LLMs
+RAG
+AWS
+Kubernetes
+
+Candidate:
+strong Python/LLM/RAG
+AWS/Kubernetes missing
+
+System should classify:
+Hard:
+Python
+LLM
+RAG
+
+Soft:
+AWS
+Kubernetes
+
+Result:
+still potentially strong.
+
+===============================================================
+14. EXPLAINABLE JOB DECISIONS
+===============================================================
+
+Every rejection/shortlist decision must have an explanation.
+
+Example:
+
+"Why did you reject this Deloitte role?"
+
+Response:
+
+"I rejected it because the role is primarily data engineering. Your technical match was 67%, mainly because the required stack was Spark + Databricks + Scala while your strongest evidence is in GenAI, RAG and AI systems."
+
+Store decision reasons.
+
+The user should be able to override a decision.
+
+Example:
+"Actually, keep these kinds of roles."
+
+The system updates the preference policy only after confirmation.
+
+===============================================================
+15. JOB POLICY
+===============================================================
+
+Create a configurable YAML/DB policy.
+
+Example:
+
+job_policy:
+
+  target_roles:
+    - AI Engineer
+    - GenAI Engineer
+    - Applied AI Engineer
+    - ML Engineer
+
+  reject:
+    - SOC Analyst
+    - Data Entry
+    - BI Analyst
+    - pure frontend
+
+  locations:
+    preferred:
+      - Gurgaon
+      - Delhi NCR
+
+    acceptable:
+      - Bangalore
+      - Hyderabad
+      - Pune
+      - Remote
+
+  salary:
+    minimum: 15
+    preferred: 18
+
+  experience:
+    acceptable_overage: 2
+
+  company:
+    startup: true
+    enterprise: true
+
+  automatic_rejection:
+    - unpaid
+    - internship
+    - commission_only
+
+All fields should be editable through natural language.
+
+Example:
+"From now on, don't show me roles below 14 LPA unless the company is exceptional."
+
+The orchestrator should translate that into a policy change and ask for confirmation if the change is consequential.
+
+===============================================================
+16. RESUME SYSTEM
+===============================================================
+
+Maintain one immutable Master Resume.
+
+Never overwrite it.
+
+For every job:
+- retrieve JD;
+- retrieve relevant evidence;
+- create a resume plan;
+- generate tailored resume;
+- validate;
+- save a version.
+
+Pipeline:
+
+JD
+  |
+  v
+JD Analyzer
+  |
+  v
+Evidence Retriever
+  |
+  v
+Resume Planner
+  |
+  v
+Resume Generator
+  |
+  v
+ATS Validator
+  |
+  v
+PDF/DOCX
+  |
+  v
+Resume Version Store
+
+The generator must:
+- prioritize relevant experience;
+- use truthful claims;
+- preserve dates/employers;
+- avoid invented metrics;
+- use job-specific keywords where supported;
+- avoid keyword stuffing.
+
+===============================================================
+17. RESUME VERSION CONTROL
+===============================================================
+
+Every application gets an immutable package.
+
+Example:
+
+applications/
+  amex_ai_engineer_18472/
+    jd.txt
+    jd_analysis.json
+    fit_score.json
+    resume.pdf
+    resume_source.docx
+    resume_changes.json
+    cover_note.md
+    answers.json
+    application.json
+    screenshot/
+    timestamps.json
+
+User can ask:
+
+"What resume did I use for this application?"
+
+System retrieves exact version.
+
+User can ask:
+
+"Show me what changed."
+
+System produces a diff.
+
+===============================================================
+18. COVER NOTES
+===============================================================
+
+Generate short job-specific cover notes only when useful.
+
+Never produce generic essays.
+
+Should use:
+- company;
+- role;
+- strongest 2-3 relevant capabilities;
+- relevant current/project evidence;
+- reason for fit.
+
+Allow user commands:
+"Make it shorter."
+"Make it more confident."
+"Remove the generic opening."
+"Make it less desperate."
+
+===============================================================
+19. APPLICATION ANSWER BANK
+===============================================================
+
+Create a persistent answer bank.
+
+Examples:
+
+Are you authorized to work in India?
+YES
+
+Years of Python experience?
+[verified answer]
+
+Years of ML experience?
+[verified answer]
+
+Notice period?
+[verified answer]
+
+Current salary?
+[verified answer]
+
+Expected salary?
+[verified answer]
+
+Willing to relocate?
+[verified answer]
+
+Do you require sponsorship?
+[verified answer]
+
+Have you worked with LLMs?
+YES
+
+Have you worked with RAG?
+YES
+
+Long-form answers:
+- Describe your Generative AI experience.
+- Describe a challenging ML project.
+- Why do you want to join this company?
+- Describe your experience building production AI systems.
+
+All long-form answers should be grounded in Evidence Bank.
+
+===============================================================
+20. ANSWER CONFIDENCE GATE
+===============================================================
+
+Every generated application answer should have:
+- confidence;
+- source evidence;
+- whether user approval is needed.
+
+Example:
+
+Confidence: 97%
+Source: Candidate profile
+Status: Safe to use
+
+Or:
+
+WARNING:
+Question: Have you deployed production applications on AWS?
+Answer: UNKNOWN
+
+Choices:
+[Yes]
+[No]
+[Not directly]
+
+The selected answer becomes persistent memory for future applications if the user approves.
+
+NEVER guess.
+
+===============================================================
+21. APPLICATION PREPARATION AGENT
+===============================================================
+
+Separate application preparation from submission.
+
+Pipeline:
+
+JOB
+ |
+ v
+JD ANALYSIS
+ |
+ v
+RESUME
+ |
+ v
+COVER NOTE
+ |
+ v
+APPLICATION ANSWERS
+ |
+ v
+VALIDATION
+ |
+ v
+HUMAN REVIEW
+ |
+ v
+SUBMISSION
+
+Application review screen:
+
+Role: AI Engineer
+Company: American Express
+Fit: 94/100
+
+Resume:
+✓ Tailored
+
+Cover note:
+✓ Prepared
+
+Application questions:
+✓ 11/11 answered
+
+Unknown answers:
+⚠ 1 requires user input
+
+Buttons:
+[Review Application]
+[Edit]
+[Approve]
+[Cancel]
+
+===============================================================
+22. BROWSER AUTOMATION
+===============================================================
+
+Use Playwright as the browser layer.
+
+Do not make every application an AI browser task.
+
+Prefer deterministic ATS adapters.
+
+Architecture:
+
+Application Agent
+ |
+ +-- GreenhouseAdapter
+ +-- LeverAdapter
+ +-- AshbyAdapter
+ +-- WorkdayAdapter
+ +-- SmartRecruitersAdapter
+ +-- GenericATSAdapter
+ +-- BrowserFallback
+
+Known forms should use explicit selectors and deterministic logic.
+
+AI/browser fallback should handle ambiguous layouts.
+
+Do not attempt to bypass:
+- CAPTCHA;
+- bot detection;
+- login security;
+- rate limits;
+- anti-automation controls.
+
+===============================================================
+23. HUMAN APPROVAL / AUTONOMY LEVELS
+===============================================================
+
+Implement configurable autonomy.
+
+Level 0:
+Everything manual.
+
+Level 1:
+Find + analyze automatically.
+
+Level 2:
+Tailor automatically.
+
+Level 3:
+Prepare applications automatically.
+
+Level 4:
+Auto-submit only workflows explicitly approved and permitted.
+
+Level 5:
+Full automation only where platform rules and user authorization clearly allow it.
+
+Recommended initial default:
+Level 2-3.
+
+Sensitive actions should have explicit approval:
+- submit application;
+- send recruiter email;
+- send external message;
+- modify important candidate facts.
+
+===============================================================
+24. CONVERSATIONAL ORCHESTRATOR
+===============================================================
+
+This is the central brain.
+
+Responsibilities:
+1. understand user message;
+2. determine intent;
+3. extract entities;
+4. retrieve context;
+5. check permissions;
+6. create action plan;
+7. call tools/agents;
+8. track state;
+9. summarize results;
+10. ask for missing information only when required.
+
+Example:
+
+User:
+"Find me AI Engineer jobs in Gurgaon paying at least 15 LPA."
+
+Internal intent:
+
+SEARCH_JOBS
+
+role = AI Engineer
+location = Gurgaon
+salary_min = 15 LPA
+
+Then call:
+search_jobs()
+
+User:
+"Only show me companies where I have at least 80% fit."
+
+Intent:
+FILTER_JOBS
+
+fit >= 80
+
+No new search is needed.
+
+User:
+"Okay, apply to the AmEx one."
+
+Intent:
+PREPARE_APPLICATION / SUBMIT_APPLICATION
+
+Because submission is consequential:
+- prepare;
+- review;
+- ask approval;
+- submit through permitted workflow.
+
+===============================================================
+25. TOOL-BASED AGENT DESIGN
+===============================================================
+
+The LLM should not have arbitrary system access.
+
+Expose controlled tools.
+
+Examples:
+
+search_jobs()
+get_job()
+search_jobs_by_filter()
+score_job()
+analyze_jd()
+search_evidence()
+get_candidate_profile()
+create_resume()
+create_cover_note()
+compare_resume_versions()
+prepare_application()
+get_application()
+get_application_status()
+get_recruiter()
+draft_email()
+draft_message()
+get_followups()
+create_followup()
+get_interviews()
+prepare_interview()
+get_analytics()
+update_job_policy()
+
+Sensitive tools:
+
+submit_application()
+send_email()
+send_message()
+
+These should require explicit permission/approval unless the user has intentionally configured an allowed automation policy.
+
+===============================================================
+26. LANGGRAPH WORKFLOWS
+===============================================================
+
+Use LangGraph for stateful multi-step workflows.
+
+Example application graph:
+
+START
+ |
+ v
+User Request
+ |
+ v
+Intent Extraction
+ |
+ v
+Context Retrieval
+ |
+ v
+Permission Check
+ |
+ v
+Planning
+ |
+ v
+JD Retrieval
+ |
+ v
+Evidence Retrieval
+ |
+ v
+Resume Generation
+ |
+ v
+Answer Generation
+ |
+ v
+Validation
+ |
+ v
+Human Approval
+ |
+ +----------+
+ |          |
+ v          v
+Approved   Rejected
+ |          |
+ v          v
+Application END
+ |
+ v
+Tracker Update
+ |
+ v
+Outreach/Follow-up
+
+State should persist.
+
+If an application fails halfway through:
+- record failure;
+- resume from safe checkpoint;
+- do not duplicate submissions.
+
+===============================================================
+27. JOB SEARCH AGENT
+===============================================================
+
+Responsibilities:
+- run scheduled searches;
+- parse results;
+- normalize;
+- deduplicate;
+- enrich;
+- score;
+- save;
+- notify.
+
+It should support both:
+- scheduled discovery;
+- conversational discovery.
+
+Example:
+"Search for new jobs."
+
+or scheduled:
+Every morning at 8:30 AM.
+
+===============================================================
+28. DAILY JOB BRIEF
+===============================================================
+
+Generate a daily summary.
+
+Example:
+
+GOOD MORNING PARTH
+
+73 new jobs discovered.
+
+12 excellent matches.
+
+5 applications recommended.
+
+TOP OPPORTUNITIES
+
+1. American Express
+   AI Engineer
+   Gurugram
+   FIT: 94
+   Why:
+   + GenAI
+   + RAG
+   + AI systems
+   + Gurgaon
+
+2. Microsoft
+   Applied AI Engineer
+   Bangalore
+   FIT: 91
+
+3. Company X
+   GenAI Engineer
+   Remote
+   FIT: 88
+
+Actions:
+[Review]
+[Prepare]
+[Ignore]
+
+The user should be able to say:
+"Prepare the top three."
+
+===============================================================
+29. APPLICATION CRM
+===============================================================
+
+Track every application.
+
+Pipeline:
+
+FOUND
+ |
+ v
+SHORTLISTED
+ |
+ v
+RESUME GENERATED
+ |
+ v
+APPROVED
+ |
+ v
+APPLIED
+ |
+ v
+RECRUITER CONTACTED
+ |
+ v
+SCREENING
+ |
+ v
+INTERVIEW
+ |
+ v
+TECHNICAL
+ |
+ v
+HR
+ |
+ v
+OFFER
+ |
+ v
+ACCEPTED / REJECTED
+
+Application fields:
+- job;
+- company;
+- source;
+- application URL;
+- date found;
+- date applied;
+- resume version;
+- cover note;
+- answers;
+- recruiter;
+- outreach;
+- follow-up dates;
+- status;
+- interview dates;
+- outcome;
+- notes.
+
+===============================================================
+30. RECRUITER / OUTREACH AGENT
+===============================================================
+
+Goal:
+help the user conduct targeted outreach.
+
+Workflow:
+
+Application
+ |
+ v
+Recruiter Research
+ |
+ v
+Relationship Check
+ |
+ v
+Message Generation
+ |
+ v
+Human Review
+ |
+ v
+Permitted Send Method
+
+Message example:
+
+Hi [Name], I recently applied for the AI Engineer role at [Company]. My current work focuses on production GenAI systems, RAG, LangGraph-based orchestration and AI document processing. The role's focus on [specific area] particularly caught my attention...
+
+Messages should be:
+- concise;
+- personalized;
+- professional;
+- not desperate;
+- truthful;
+- role-specific.
+
+LinkedIn should not be automated through stealth or prohibited methods.
+
+The system can:
+- discover;
+- research;
+- draft;
+- queue;
+- remind;
+- track.
+
+Sending should be through permitted mechanisms or explicit user action.
+
+===============================================================
+31. EMAIL AUTOMATION
+===============================================================
+
+Email can be more deeply integrated.
+
+Application:
+ |
+ v
+Recruiter identified
+ |
+ v
+Email available?
+ |
+ +-- no --> LinkedIn/permitted outreach
+ |
+ +-- yes
+       |
+       v
+Generate personalized email
+       |
+       v
+Human approval
+       |
+       v
+Send
+       |
+       v
+Track
+
+Follow-up policy example:
+Day 0:
+application
+
+Day 3:
+follow-up
+
+Day 10:
+second follow-up
+
+Day 21:
+close/no further action
+
+These intervals should be configurable.
+
+Do not spam recruiters.
+
+===============================================================
+32. GMAIL / INBOX INTELLIGENCE
+===============================================================
+
+If a Gmail connector/integration is available and authorized, use it for:
+- reading relevant application threads;
+- detecting application confirmations;
+- detecting recruiter responses;
+- detecting interview requests;
+- detecting assessments;
+- detecting rejections;
+- detecting offers;
+- updating application status.
+
+Classifier categories:
+
+APPLICATION_CONFIRMATION
+INTERVIEW
+ASSESSMENT
+RECRUITER_OUTREACH
+REJECTION
+OFFER
+FOLLOW_UP_REQUIRED
+OTHER
+
+Example:
+
+Inbox:
+"You're invited to interview"
+
+System:
+- classify as INTERVIEW;
+- identify company;
+- identify role;
+- attach to application;
+- update status;
+- create calendar/interview task;
+- prepare interview pack.
+
+===============================================================
+33. INTERVIEW AGENT
+===============================================================
+
+When an interview is detected:
+
+JOB
+ |
+ v
+JD
+ |
+ v
+COMPANY RESEARCH
+ |
+ v
+INTERVIEW INTELLIGENCE
+ |
+ v
+PREPARATION PACK
+
+Output:
+- likely questions;
+- JD-derived questions;
+- technical topics;
+- project questions;
+- behavioral questions;
+- company-specific questions;
+- salary discussion guidance;
+- questions to ask interviewer;
+- candidate story bank;
+- weak areas.
+
+User can ask:
+"Prepare me for tomorrow's interview."
+
+System should retrieve the exact job and application context.
+
+===============================================================
+34. LEARNING SYSTEM
+===============================================================
+
+The system should learn from outcomes.
+
+Track:
+
+Applications per week
+Applications per role
+Applications per company
+Interview rate
+Recruiter response rate
+Resume version performance
+Role -> interview conversion
+Location -> interview conversion
+Salary -> interview conversion
+Experience requirement -> interview conversion
+
+Example:
+
+AI Engineer:
+12% interview rate
+
+GenAI Engineer:
+18%
+
+ML Engineer:
+6%
+
+AI Product Engineer:
+15%
+
+Data Scientist:
+3%
+
+System can recommend:
+"Increase GenAI / AI Engineer search priority."
+
+Do not automatically make major strategic changes without user approval.
+
+===============================================================
+35. ANALYTICS / STRATEGY MODE
+===============================================================
+
+User can ask:
+
+"I haven't been getting enough interviews. Figure out why."
+
+System investigates:
+- last 50 applications;
+- role distribution;
+- fit scores;
+- resume versions;
+- job sources;
+- locations;
+- salary bands;
+- experience requirements;
+- recruiter response;
+- interview conversion.
+
+Example response:
+
+"Your interview conversion rate is 7.8%.
+GenAI Engineer roles convert at 14.2%.
+Generic ML Engineer roles convert at 3.1%.
+Your resume versions emphasizing RAG + production AI perform 2.4x better than the general resume."
+
+Then:
+"Recommended change:
+increase GenAI/AI Engineer targeting and use Resume Version B for roles with production LLM emphasis."
+
+User can approve:
+"Change my search strategy."
+
+===============================================================
+36. ACTION AUDIT LOG
+===============================================================
+
+Every agent action should be logged.
+
+Example:
+
+{
+  "action": "SEARCH_JOBS",
+  "reason": "User requested AI Engineer jobs",
+  "parameters": {
+    "location": "Gurgaon",
+    "salary_min": 1500000
+  },
+  "results": 143,
+  "timestamp": "..."
+}
+
+Other actions:
+- SEARCH;
+- SCORE;
+- REJECT;
+- SHORTLIST;
+- RESUME_CREATE;
+- ANSWER_GENERATE;
+- APPLICATION_PREPARE;
+- APPLICATION_SUBMIT;
+- EMAIL_DRAFT;
+- EMAIL_SEND;
+- MESSAGE_DRAFT;
+- FOLLOWUP_CREATE;
+- STATUS_UPDATE.
+
+The UI should be able to show "why did you do this?"
+
+===============================================================
+37. LIVE AGENT ACTIVITY UI
+===============================================================
+
+When an operation is running, show progress.
+
+Example:
+
+SEARCH JOBS
+  |
+  v
+Searching 23 sources
+  |
+  v
+143 jobs found
+  |
+  v
+31 duplicates removed
+  |
+  v
+27 relevant
+  |
+  v
+8 strong matches
+
+This makes the system feel observable rather than like a black box.
+
+===============================================================
+38. SECURITY / PERMISSIONS
+===============================================================
+
+The Career Orchestrator should have a permission layer.
+
+Tool categories:
+
+READ_ONLY:
+- search jobs;
+- analyze JD;
+- read career memory;
+- read application status;
+- read analytics.
+
+WRITE_LOCAL:
+- create resume;
+- create cover note;
+- update job policy;
+- create application draft;
+- create follow-up.
+
+EXTERNAL_LOW_RISK:
+- create drafts;
+- queue messages;
+- create reminders.
+
+EXTERNAL_HIGH_IMPACT:
+- submit application;
+- send email;
+- send external message.
+
+Default:
+external high-impact actions require approval.
+
+Never expose credentials to the LLM.
+
+Use secure environment variables/secrets management.
+
+===============================================================
+39. DATA MODEL
+===============================================================
+
+Core tables:
+
+candidate
+candidate_preferences
+experience
+projects
+skills
+evidence
+certifications
+education
+
+jobs
+job_requirements
+job_sources
+job_scores
+job_decisions
+companies
+
+applications
+application_answers
+resume_versions
+cover_notes
+
+contacts
+outreach
+emails
+followups
+
+interviews
+interview_questions
+interview_prep
+
+agent_runs
+agent_events
+tool_calls
+audit_logs
+
+learning_metrics
+
+Embeddings:
+- evidence embeddings;
+- JD embeddings;
+- company embeddings;
+- job embeddings;
+- possibly previous successful application examples.
+
+===============================================================
+40. PROJECT STRUCTURE
+===============================================================
+
+career-os/
+
+  apps/
+    web/
+    api/
+
+  agents/
+    orchestrator/
+    hunter/
+    analyst/
+    matcher/
+    resume/
+    application/
+    outreach/
+    tracker/
+    interview/
+    analytics/
+
+  adapters/
+    greenhouse/
+    lever/
+    ashby/
+    workday/
+    smartrecruiters/
+    generic/
+
+  browser/
+    playwright/
+    sessions/
+
+  intelligence/
+    scoring/
+    extraction/
+    retrieval/
+    embeddings/
+    ranking/
+
+  career/
+    profile/
+    evidence/
+    resume/
+    answer_bank/
+
+  database/
+    models/
+    migrations/
+
+  workflows/
+    job_search/
+    application/
+    outreach/
+    followup/
+    interview/
+
+  security/
+    permissions/
+
+  tests/
+    unit/
+    integration/
+    workflow/
+
+  infra/
+    docker/
+    compose/
+
+  docs/
+
+  .env.example
+
+  README.md
+
+  docker-compose.yml
+
+===============================================================
+41. API CONCEPT
+===============================================================
+
+Example endpoints:
+
+POST /chat
+POST /jobs/search
+GET /jobs
+GET /jobs/{id}
+POST /jobs/{id}/score
+POST /jobs/{id}/shortlist
+
+POST /resumes/tailor
+GET /resumes/{id}
+GET /resumes/{id}/diff
+
+POST /applications/prepare
+GET /applications
+GET /applications/{id}
+POST /applications/{id}/approve
+POST /applications/{id}/submit
+
+POST /outreach/draft
+GET /outreach
+POST /outreach/{id}/approve
+
+GET /analytics
+GET /followups
+GET /interviews
+
+POST /career/profile
+POST /career/evidence
+POST /career/preferences
+
+POST /agent/run
+GET /agent/runs/{id}
+
+Actual API design may evolve.
+
+===============================================================
+42. CHAT INTENT SYSTEM
+===============================================================
+
+The conversational layer should identify structured intents.
+
+Possible intents:
+
+SEARCH_JOBS
+FILTER_JOBS
+ANALYZE_JOB
+EXPLAIN_DECISION
+SHORTLIST_JOB
+IGNORE_JOB
+PREPARE_RESUME
+COMPARE_RESUMES
+PREPARE_APPLICATION
+SUBMIT_APPLICATION
+DRAFT_EMAIL
+SEND_EMAIL
+DRAFT_MESSAGE
+SEND_MESSAGE
+FIND_RECRUITER
+CREATE_FOLLOWUP
+SHOW_FOLLOWUPS
+SHOW_APPLICATIONS
+SHOW_INTERVIEWS
+PREPARE_INTERVIEW
+SHOW_ANALYTICS
+ANALYZE_PERFORMANCE
+UPDATE_PREFERENCES
+UPDATE_JOB_POLICY
+UPDATE_CAREER_MEMORY
+
+Natural language should map to these intents.
+
+===============================================================
+43. CONTEXT MANAGEMENT
+===============================================================
+
+When user says:
+"Apply to that one."
+
+The orchestrator must resolve "that one" from recent conversation/UI context.
+
+When user says:
+"Tailor it again."
+
+Resolve "it" to the currently selected resume/job.
+
+When user says:
+"Why did you reject that?"
+
+Resolve "that" to the last discussed job.
+
+Maintain:
+- conversation context;
+- current selected job;
+- current selected application;
+- recent results;
+- pending actions;
+- approval state.
+
+===============================================================
+44. MULTI-STEP NATURAL LANGUAGE COMMANDS
+===============================================================
+
+Support compound instructions.
+
+Example:
+
+"Find me the best AI Engineer jobs posted this week, reject anything below 80% fit, tailor my resume for the top five, prepare applications for all five, and show me everything before submitting."
+
+Translate to:
+
+SEARCH
+ -> FILTER
+ -> RANK
+ -> TAILOR x5
+ -> PREPARE x5
+ -> VALIDATE x5
+ -> PRESENT
+ -> WAIT FOR APPROVAL
+ -> SUBMIT APPROVED ITEMS
+
+The user should not have to manually execute each step.
+
+===============================================================
+45. ERROR HANDLING
+===============================================================
+
+Errors must be visible and recoverable.
+
+Examples:
+- job source unavailable;
+- ATS changed layout;
+- browser session expired;
+- application question unknown;
+- missing required candidate information;
+- duplicate submission risk;
+- email API failure;
+- model failure.
+
+Never silently fail.
+
+Example:
+
+"Application preparation stopped because the form asks whether you have deployed on AWS. I don't have a verified answer. Choose one."
+
+If an application was submitted successfully:
+record submission confirmation.
+
+If submission status is unknown:
+DO NOT assume success.
+
+===============================================================
+46. IDEMPOTENCY / DUPLICATE PROTECTION
+===============================================================
+
+Extremely important.
+
+Before submitting:
+check whether:
+- same canonical job;
+- same company;
+- same role;
+- same application URL;
+- previous application exists.
+
+If already applied:
+"Already applied on 2026-11-20. I won't submit another application."
+
+For uncertain duplicates:
+show user.
+
+===============================================================
+47. OBSERVABILITY
+===============================================================
+
+Log:
+- agent;
+- model;
+- prompt version;
+- tool;
+- inputs;
+- outputs;
+- latency;
+- errors;
+- workflow state;
+- user approval.
+
+Avoid logging secrets or unnecessary personal information.
+
+Add trace IDs.
+
+Every workflow should be debuggable.
+
+===============================================================
+48. TESTING STRATEGY
+===============================================================
+
+Do not test the whole system only through real applications.
+
+Build:
+- unit tests;
+- parser tests;
+- scoring tests;
+- evidence-grounding tests;
+- duplicate tests;
+- permission tests;
+- workflow tests;
+- browser adapter tests;
+- synthetic application forms.
+
+Create fake job postings for tests.
+
+Critical invariant:
+LLM must not create unsupported candidate claims.
+
+Test:
+"Candidate has no AWS evidence."
+Expected:
+Never claim AWS deployment experience.
+
+Test:
+"Already applied."
+Expected:
+No duplicate submission.
+
+Test:
+"User says prepare but don't submit."
+Expected:
+Submission tool not called.
+
+===============================================================
+49. MVP ROADMAP
+===============================================================
+
+DO NOT BUILD EVERYTHING AT ONCE.
+
+PHASE 0 — FOUNDATION
+
+Goal:
+establish architecture.
+
+Build:
+- repo;
+- Docker;
+- PostgreSQL;
+- pgvector;
+- FastAPI;
+- React;
+- authentication;
+- logging;
+- config;
+- model routing.
+
+Deliverable:
+empty CareerOS shell with database and chat endpoint.
+
+---------------------------------------------------------------
+PHASE 1 — CAREER BRAIN
+
+Goal:
+make the system understand the user.
+
+Build:
+- candidate profile;
+- preferences;
+- experience;
+- projects;
+- skills;
+- Evidence Bank;
+- answer bank;
+- master resume import;
+- embeddings;
+- retrieval.
+
+Chat examples:
+"What skills do I have?"
+"What are my strongest GenAI projects?"
+"What are my gaps?"
+
+Deliverable:
+Career Brain is queryable.
+
+---------------------------------------------------------------
+PHASE 2 — JOB DISCOVERY
+
+Goal:
+find jobs automatically.
+
+Build:
+- source adapters;
+- normalization;
+- canonical job IDs;
+- deduplication;
+- storage;
+- search;
+- scheduled jobs.
+
+Chat:
+"Find AI Engineer jobs in Gurgaon."
+
+Deliverable:
+job feed.
+
+---------------------------------------------------------------
+PHASE 3 — JOB INTELLIGENCE
+
+Goal:
+understand jobs.
+
+Build:
+- JD extraction;
+- hard/soft requirement classification;
+- fit scoring;
+- explanation;
+- recommendation.
+
+Deliverable:
+every job has:
+- fit score;
+- strengths;
+- gaps;
+- recommendation;
+- explanation.
+
+---------------------------------------------------------------
+PHASE 4 — CONVERSATIONAL DASHBOARD
+
+Goal:
+make the chatbot the control plane.
+
+Build:
+- chat UI;
+- intent extraction;
+- tool calling;
+- context;
+- workflow display;
+- structured result cards;
+- live activity;
+- approval UI.
+
+Deliverable:
+User can control Phases 1-3 using plain English.
+
+---------------------------------------------------------------
+PHASE 5 — RESUME INTELLIGENCE
+
+Goal:
+generate truthful job-specific resumes.
+
+Build:
+- evidence retrieval;
+- resume planner;
+- tailored resume;
+- version control;
+- diff;
+- PDF/DOCX.
+
+Deliverable:
+"Tailor my resume for this job."
+
+---------------------------------------------------------------
+PHASE 6 — APPLICATION PREPARATION
+
+Goal:
+prepare complete applications.
+
+Build:
+- answer bank;
+- answer generation;
+- confidence gates;
+- cover note;
+- application package;
+- review screen.
+
+Deliverable:
+"Prepare the top five applications."
+
+No submission automation required yet.
+
+---------------------------------------------------------------
+PHASE 7 — BROWSER / ATS AUTOMATION
+
+Goal:
+reduce manual form filling.
+
+Build:
+- Playwright;
+- ATS adapters;
+- generic fallback;
+- duplicate protection;
+- checkpoints;
+- human approval.
+
+Deliverable:
+approved applications can be submitted through permitted workflows.
+
+---------------------------------------------------------------
+PHASE 8 — OUTREACH
+
+Goal:
+recruiter communication.
+
+Build:
+- contact records;
+- recruiter research;
+- message generation;
+- email drafting;
+- permitted send workflows;
+- follow-up scheduling.
+
+Deliverable:
+"Draft messages for recruiters for my top three applications."
+
+---------------------------------------------------------------
+PHASE 9 — EMAIL INTELLIGENCE
+
+Goal:
+automatically update application state from email.
+
+Build:
+- Gmail integration if authorized;
+- classifier;
+- thread matching;
+- interview detection;
+- assessment detection;
+- rejection detection;
+- offer detection.
+
+Deliverable:
+incoming emails update CRM.
+
+---------------------------------------------------------------
+PHASE 10 — INTERVIEW AGENT
+
+Goal:
+prepare for interviews.
+
+Build:
+- JD retrieval;
+- company research;
+- question generation;
+- project mapping;
+- mock interview mode;
+- answer feedback.
+
+Deliverable:
+"Prepare me for tomorrow's interview."
+
+---------------------------------------------------------------
+PHASE 11 — LEARNING / OPTIMIZATION
+
+Goal:
+make the system improve.
+
+Build:
+- conversion metrics;
+- role performance;
+- resume performance;
+- source performance;
+- location performance;
+- salary performance;
+- strategy recommendations.
+
+Deliverable:
+"Why am I not getting interviews?"
+
+---------------------------------------------------------------
+50. FIRST MVP TO BUILD
+===============================================================
+
+The first useful version should NOT attempt to fully automate applications.
+
+Build this exact slice:
+
+1. User profile
+2. Evidence Bank
+3. Job ingestion
+4. Job normalization
+5. Duplicate detection
+6. JD analysis
+7. Fit scoring
+8. Conversational interface
+9. Job results dashboard
+10. Tailored resume generation
+11. Application tracker
+
+Example user journey:
+
+User:
+"Find me AI Engineer jobs in Gurgaon paying at least 15 LPA."
+
+System:
+- searches;
+- finds 143;
+- deduplicates;
+- filters;
+- scores;
+- shows 8.
+
+User:
+"Show me only 85+."
+
+System:
+shows 4.
+
+User:
+"Why is the AmEx one 94?"
+
+System:
+explains.
+
+User:
+"Tailor my resume."
+
+System:
+retrieves evidence;
+generates version;
+shows diff.
+
+User:
+"Prepare the application."
+
+System:
+generates answers;
+shows missing information;
+creates package.
+
+User:
+"Don't submit yet."
+
+System:
+saves prepared application.
+
+This is the first milestone.
+
+===============================================================
+51. SECOND MVP
+===============================================================
+
+After first MVP is stable:
+
+Add:
+- Playwright;
+- ATS adapters;
+- application review;
+- approved submission;
+- application status.
+
+User journey:
+
+"Apply to the three jobs I approved."
+
+System:
+- verifies no duplicates;
+- opens correct application;
+- fills known fields;
+- asks about unknowns;
+- presents final review;
+- waits for approval;
+- submits where permitted;
+- records result.
+
+===============================================================
+52. THIRD MVP
+===============================================================
+
+Add:
+- recruiter research;
+- email drafting;
+- outreach tracking;
+- follow-ups;
+- Gmail integration;
+- interview detection.
+
+Then the CareerOS becomes an end-to-end system.
+
+===============================================================
+53. EXAMPLE FULL DAY
+===============================================================
+
+08:30
+Scheduled job discovery runs.
+
+System:
+1,247 jobs scanned.
+83 relevant.
+14 strong.
+5 recommended.
+
+09:00
+User opens CareerOS.
+
+Agent:
+"Good morning. Five jobs are worth applying to today."
+
+User:
+"Prepare the top three."
+
+System:
+- analyzes;
+- tailors resumes;
+- generates cover notes;
+- generates answers;
+- flags one unknown answer.
+
+User:
+"Answer the AWS question as 'not directly deployed'."
+
+System:
+saves approved answer.
+
+User:
+"Show me the applications."
+
+System:
+three complete application packages.
+
+User:
+"Approve all three."
+
+System:
+submits only through permitted workflows.
+
+User:
+"Who should I contact?"
+
+System:
+finds/recommends relevant contacts and drafts messages.
+
+User:
+"Draft all."
+
+System:
+three messages ready.
+
+User:
+"Show me."
+
+User reviews.
+
+Later:
+Gmail receives interview invitation.
+
+System:
+detects interview;
+updates application;
+creates interview prep package.
+
+User:
+"Prepare me."
+
+System:
+creates technical + behavioral prep.
+
+This is the intended long-term experience.
+
+===============================================================
+54. FUTURE FEATURES
+===============================================================
+
+Potential future additions:
+
+- salary intelligence;
+- company quality scoring;
+- employee/recruiter network mapping;
+- referral opportunity detection;
+- company career-page monitoring;
+- job closing/deadline monitoring;
+- resume A/B testing;
+- application timing analysis;
+- interview probability modeling;
+- mock interviews;
+- voice interface;
+- mobile companion;
+- Telegram notifications;
+- calendar integration;
+- interview scheduling assistance;
+- offer comparison;
+- compensation analysis;
+- career progression forecasting.
+
+These are NOT required for the first build.
+
+===============================================================
+55. NON-GOALS
+===============================================================
+
+Do not turn the system into:
+- mass spam;
+- fake recruiter interaction;
+- fake experience generator;
+- CAPTCHA bypass system;
+- anti-detection browser bot;
+- account takeover system;
+- credential harvesting tool;
+- indiscriminate auto-apply machine.
+
+The goal is high-quality automation, not maximum application count.
+
+A better metric is:
+qualified applications per week
+and
+interviews per application.
+
+===============================================================
+56. SUCCESS METRICS
+===============================================================
+
+Product success:
+
+Time saved:
+hours/week
+
+Job discovery:
+relevant jobs/day
+
+Quality:
+percentage of recommended jobs user agrees with
+
+Resume:
+time to tailor
+
+Application:
+time from job discovery to prepared application
+
+Interview:
+application -> interview conversion
+
+Recruiter:
+message -> response conversion
+
+Learning:
+strategy improvement over time
+
+Technical:
+workflow success rate
+agent failure rate
+tool latency
+duplicate submission prevention
+
+===============================================================
+57. DESIGN PRINCIPLES
+===============================================================
+
+1. Conversational first.
+2. Structured data underneath.
+3. Local-first.
+4. Evidence-grounded.
+5. Human-controlled consequential actions.
+6. Explainable decisions.
+7. Modular agents.
+8. Deterministic automation where possible.
+9. LLM reasoning where ambiguity exists.
+10. Persistent state.
+11. Full auditability.
+12. Never fabricate candidate information.
+13. Never silently fail.
+14. Never duplicate an application.
+15. Build incrementally.
+
+===============================================================
+58. OPEN CODE INSTRUCTION
+===============================================================
+
+OpenCode should treat this document as the product specification.
+
+Do NOT immediately attempt to implement the entire system.
+
+First:
+1. inspect repository;
+2. propose architecture;
+3. identify dependencies;
+4. identify environment requirements;
+5. create implementation plan;
+6. create Phase 0/Phase 1 skeleton;
+7. implement incrementally;
+8. run tests;
+9. document each subsystem;
+10. preserve modularity.
+
+Before implementing a major subsystem, create:
+- interfaces;
+- data models;
+- tool schemas;
+- tests;
+- error handling.
+
+Do not hard-code user data into agent logic.
+
+Candidate profile should be data/configuration.
+
+The system should support changing:
+- LLM;
+- embedding model;
+- job sources;
+- salary policy;
+- role policy;
+- autonomy level;
+- browser adapters.
+
+===============================================================
+59. INITIAL DEVELOPMENT ORDER
+===============================================================
+
+DAY/SPRINT 1:
+- monorepo;
+- Docker;
+- Postgres;
+- FastAPI;
+- React;
+- basic chat;
+- config;
+- logging.
+
+DAY/SPRINT 2:
+- Career Brain schema;
+- candidate profile;
+- Evidence Bank;
+- embedding/retrieval.
+
+DAY/SPRINT 3:
+- job schema;
+- mock job source;
+- normalization;
+- deduplication.
+
+DAY/SPRINT 4:
+- JD analysis;
+- fit scoring;
+- explanations.
+
+DAY/SPRINT 5:
+- conversational tool calling;
+- job search through chat.
+
+DAY/SPRINT 6:
+- dashboard;
+- job cards;
+- activity timeline.
+
+DAY/SPRINT 7:
+- resume tailoring.
+
+Then move into application preparation.
+
+Use mock data before connecting real job sources.
+
+===============================================================
+60. CONVERSATIONAL EXAMPLES THE SYSTEM MUST EVENTUALLY SUPPORT
+===============================================================
+
+"Find me AI Engineer jobs."
+
+"Find me AI Engineer jobs in Gurgaon."
+
+"Find me jobs paying above 15 LPA."
+
+"Search only the last 48 hours."
+
+"Only show jobs where I'm at least an 80% fit."
+
+"Why is this one 76?"
+
+"Why did you reject this?"
+
+"Compare these three jobs."
+
+"Which one should I apply to?"
+
+"Prepare my resume for the best one."
+
+"Show me what you changed."
+
+"Undo that resume change."
+
+"Prepare the application."
+
+"Don't submit it."
+
+"What information are you missing?"
+
+"Use the answer I gave last time."
+
+"Prepare all applications above 90 fit."
+
+"Show me the final versions."
+
+"Submit the approved ones."
+
+"Find recruiters for these companies."
+
+"Draft messages."
+
+"Make this less desperate."
+
+"Who should I follow up with?"
+
+"Draft all overdue follow-ups."
+
+"How many jobs did I apply to this month?"
+
+"How many interviews?"
+
+"What's my interview rate?"
+
+"Why am I not getting interviews?"
+
+"Which roles work best for me?"
+
+"Which resume performs best?"
+
+"Change my search strategy."
+
+"Stop showing me SOC roles."
+
+"Increase the priority of GenAI roles."
+
+"Find companies I should target even if they aren't hiring."
+
+"Prepare me for my AmEx interview."
+
+"What are my weakest interview areas?"
+
+"Show me all applications waiting for a response."
+
+"Did any recruiter email me today?"
+
+"What happened with my application?"
+
+"Summarize my job search this week."
+
+===============================================================
+61. FINAL PRODUCT DEFINITION
+===============================================================
+
+The final system is:
+
+A local-first, conversational, agentic personal Career Operating System.
+
+It has:
+- a Career Brain;
+- an Evidence Bank;
+- job discovery;
+- job normalization;
+- deduplication;
+- JD intelligence;
+- fit scoring;
+- explainable recommendations;
+- resume intelligence;
+- application preparation;
+- ATS/browser automation;
+- recruiter outreach;
+- email intelligence;
+- follow-up management;
+- interview preparation;
+- analytics;
+- learning;
+- permissions;
+- audit logs.
+
+The user interacts primarily through natural language.
+
+The system converts natural-language requests into structured intent, retrieves career context, plans actions, calls specialized tools/agents, performs safe automation, asks for approval when necessary, and reports what happened.
+
+The core philosophy is:
+
+USER:
+"What do I want?"
+
+CAREER BRAIN:
+"Who am I professionally?"
+
+JOB INTELLIGENCE:
+"Which opportunities fit?"
+
+ORCHESTRATOR:
+"What needs to happen?"
+
+SPECIALIZED AGENTS:
+"Do the work."
+
+PERMISSION LAYER:
+"Is this action allowed?"
+
+HUMAN:
+"Approve important actions."
+
+TRACKER:
+"What happened?"
+
+LEARNING SYSTEM:
+"What should we do differently next time?"
+
+The ultimate experience should feel like having a highly capable AI career manager working continuously in the background, while the user remains in control.
+
+===============================================================
+END OF MASTER BUILD DOCUMENT
+===============================================================

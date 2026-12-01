@@ -1,0 +1,90 @@
+"""Chat route tests — LLM-mocked + LLM-down behavior (doc section 45)."""
+from unittest.mock import AsyncMock, patch
+
+from app.main import create_app
+from fastapi.testclient import TestClient
+
+
+def _client():
+    return TestClient(create_app())
+
+
+def test_health(patch_db, llm_env):
+    with _client() as client:
+        res = client.get("/api/health")
+        assert res.status_code == 200
+        body = res.json()
+        assert body["status"] == "ok"
+        assert body["llm_configured"] is True
+
+
+def test_summary(patch_db):
+    with _client() as client:
+        res = client.get("/api/summary")
+        assert res.status_code == 200
+        body = res.json()
+        assert body["jobs"]["new"] == 0
+        assert body["resume"]["versions"] == 0
+
+
+def test_tools_endpoint(patch_db):
+    with _client() as client:
+        res = client.get("/api/tools")
+        assert res.status_code == 200
+        tools = res.json()["tools"]
+        assert isinstance(tools, list)
+
+
+def test_chat_llm_unconfigured_graceful(patch_db, monkeypatch):
+    """LLM not configured -> clear message, never silent failure."""
+    monkeypatch.setenv("LLM_API_KEY", "change-me")
+    from app.core.config import get_settings
+
+    get_settings.cache_clear()
+    with _client() as client:
+        res = client.post("/api/chat", json={"message": "hi", "conversation_id": "c1"})
+        assert res.status_code == 200
+        body = res.json()
+        assert body["llm"] == "unconfigured"
+        assert "not configured" in body["reply"].lower()
+    get_settings.cache_clear()
+
+
+def test_chat_llm_down_structured_error(patch_db, llm_env):
+    """LLM endpoint down -> structured error card in reply (never silent)."""
+    with patch("app.domain.chat_service.LLMClient") as MockClient:
+        MockClient.return_value.chat = AsyncMock(side_effect=RuntimeError("connection refused"))
+        with _client() as client:
+            res = client.post("/api/chat", json={"message": "hi", "conversation_id": "c2"})
+            assert res.status_code == 200
+            body = res.json()
+            assert body["llm"] == "error"
+            assert "could not reach" in body["reply"].lower()
+
+
+def test_chat_llm_ok_roundtrip(patch_db, llm_env):
+    with patch("app.domain.chat_service.LLMClient") as MockClient:
+        MockClient.return_value.chat = AsyncMock(return_value="Hello! How can I help?")
+        with _client() as client:
+            res = client.post("/api/chat", json={"message": "hello", "conversation_id": "c3"})
+            assert res.status_code == 200
+            body = res.json()
+            assert body["llm"] == "ok"
+            assert body["reply"] == "Hello! How can I help?"  # type: ignore[comparison-overlap]
+
+
+def test_chat_writes_audit(patch_db, llm_env):
+    """Every chat turn writes an audit row (doc section 36)."""
+    import sqlite3
+
+    with patch("app.domain.chat_service.LLMClient") as MockClient:
+        MockClient.return_value.chat = AsyncMock(return_value="ok")
+        with _client() as client:
+            client.post("/api/chat", json={"message": "audit me", "conversation_id": "c4"})
+
+    dbfile = patch_db
+    with sqlite3.connect(dbfile) as conn:
+        (count,) = conn.execute(
+            "SELECT COUNT(*) FROM audit_logs WHERE action = 'CHAT_TURN'"
+        ).fetchone()
+    assert count >= 1
