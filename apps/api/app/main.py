@@ -3,8 +3,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text as sa_text
 
 from app.api.routes.api import router
+from app.api.routes.auth import router as auth_router
+from app.api.routes.career import router as career_router
+from app.api.routes.resume_import import router as resume_router
 from app.core.config import get_settings
 from app.core.logging import get_logger, setup_logging
 from app.core.models import LLMClient, ModelRouter
@@ -34,6 +38,7 @@ async def lifespan(app: FastAPI):
     _register_core_tools()
     engine = get_engine()
     async with engine.begin() as conn:
+        await conn.execute(sa_text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.create_all)
     client = LLMClient(ModelRouter().chat_config)
     ok = await client.health()
@@ -43,7 +48,7 @@ async def lifespan(app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="CareerOS API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="CareerOS API", version="0.2.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173"],
@@ -51,6 +56,9 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(router, prefix="/api")
+    app.include_router(auth_router, prefix="/api")
+    app.include_router(career_router, prefix="/api")
+    app.include_router(resume_router, prefix="/api")
     return app
 
 

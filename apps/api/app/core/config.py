@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     # --- Orchestrator ---
     autonomy_level: int = 2
 
+    # --- Storage ---
+    storage_dir: str = str(ROOT / "storage")
+
     @property
     def llm_configured(self) -> bool:
         return bool(self.llm_base_url) and self.llm_api_key != "change-me"

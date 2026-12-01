@@ -9,6 +9,13 @@ def _client():
     return TestClient(create_app())
 
 
+def _auth_headers(client):
+    res = client.post("/api/auth/register", json={"username": "chat_tester", "password": "passw0rd123", "full_name": "T"})
+    if res.status_code == 409:
+        res = client.post("/api/auth/login", json={"username": "chat_tester", "password": "passw0rd123"})
+    return {"Authorization": f"Bearer {res.json()['token']}"}
+
+
 def test_health(patch_db, llm_env):
     with _client() as client:
         res = client.get("/api/health")
@@ -35,6 +42,12 @@ def test_tools_endpoint(patch_db):
         assert isinstance(tools, list)
 
 
+def test_chat_requires_auth(patch_db, llm_env):
+    with _client() as client:
+        res = client.post("/api/chat", json={"message": "hi", "conversation_id": "c0"})
+        assert res.status_code == 401
+
+
 def test_chat_llm_unconfigured_graceful(patch_db, monkeypatch):
     """LLM not configured -> clear message, never silent failure."""
     monkeypatch.setenv("LLM_API_KEY", "change-me")
@@ -42,7 +55,8 @@ def test_chat_llm_unconfigured_graceful(patch_db, monkeypatch):
 
     get_settings.cache_clear()
     with _client() as client:
-        res = client.post("/api/chat", json={"message": "hi", "conversation_id": "c1"})
+        headers = _auth_headers(client)
+        res = client.post("/api/chat", headers=headers, json={"message": "hi", "conversation_id": "c1"})
         assert res.status_code == 200
         body = res.json()
         assert body["llm"] == "unconfigured"
@@ -55,7 +69,8 @@ def test_chat_llm_down_structured_error(patch_db, llm_env):
     with patch("app.domain.chat_service.LLMClient") as MockClient:
         MockClient.return_value.chat = AsyncMock(side_effect=RuntimeError("connection refused"))
         with _client() as client:
-            res = client.post("/api/chat", json={"message": "hi", "conversation_id": "c2"})
+            headers = _auth_headers(client)
+            res = client.post("/api/chat", headers=headers, json={"message": "hi", "conversation_id": "c2"})
             assert res.status_code == 200
             body = res.json()
             assert body["llm"] == "error"
@@ -66,7 +81,8 @@ def test_chat_llm_ok_roundtrip(patch_db, llm_env):
     with patch("app.domain.chat_service.LLMClient") as MockClient:
         MockClient.return_value.chat = AsyncMock(return_value="Hello! How can I help?")
         with _client() as client:
-            res = client.post("/api/chat", json={"message": "hello", "conversation_id": "c3"})
+            headers = _auth_headers(client)
+            res = client.post("/api/chat", headers=headers, json={"message": "hello", "conversation_id": "c3"})
             assert res.status_code == 200
             body = res.json()
             assert body["llm"] == "ok"
@@ -80,11 +96,10 @@ def test_chat_writes_audit(patch_db, llm_env):
     with patch("app.domain.chat_service.LLMClient") as MockClient:
         MockClient.return_value.chat = AsyncMock(return_value="ok")
         with _client() as client:
-            client.post("/api/chat", json={"message": "audit me", "conversation_id": "c4"})
+            headers = _auth_headers(client)
+            client.post("/api/chat", headers=headers, json={"message": "audit me", "conversation_id": "c4"})
 
     dbfile = patch_db
     with sqlite3.connect(dbfile) as conn:
-        (count,) = conn.execute(
-            "SELECT COUNT(*) FROM audit_logs WHERE action = 'CHAT_TURN'"
-        ).fetchone()
+        (count,) = conn.execute("SELECT COUNT(*) FROM audit_logs WHERE action = 'CHAT_TURN'").fetchone()
     assert count >= 1

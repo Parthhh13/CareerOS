@@ -3,9 +3,11 @@ import { NAV_SECTIONS } from "../lib/nav";
 interface Props {
   active: string;
   onNavigate: (id: string) => void;
+  username: string;
+  onLogout: () => void;
 }
 
-export default function Sidebar({ active, onNavigate }: Props) {
+export default function Sidebar({ active, onNavigate, username, onLogout }: Props) {
   return (
     <aside className="w-60 shrink-0 border-r border-ink-700 bg-ink-900/60 flex flex-col">
       <div className="px-5 py-5 border-b border-ink-700">
@@ -51,8 +53,17 @@ export default function Sidebar({ active, onNavigate }: Props) {
           </button>
         ))}
       </nav>
-      <div className="px-5 py-4 border-t border-ink-700 text-[11px] text-slate-600">
-        Local-first · Evidence-grounded
+      <div className="px-5 py-4 border-t border-ink-700">
+        <div className="flex items-center justify-between">
+          <div className="text-[11px] text-slate-400 truncate">{username}</div>
+          <button
+            onClick={onLogout}
+            className="text-[11px] text-slate-500 hover:text-neon-cyan transition-colors"
+          >
+            Sign out
+          </button>
+        </div>
+        <div className="text-[10px] text-slate-600 mt-1">Local-first · Evidence-grounded</div>
       </div>
     </aside>
   );

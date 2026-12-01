@@ -15,21 +15,21 @@ SYSTEM_PROMPT = (
 )
 
 
-async def handle_chat(message: str, conversation_id: str) -> dict:
+async def handle_chat(message: str, conversation_id: str, user_id: int | None = None) -> dict:
     """Process one chat turn. Never silently fails — returns a structured error card."""
     s = get_settings()
     router = ModelRouter()
     client = LLMClient(router.chat_config)
     trace_id = get_trace_id()
 
-    await _persist(conversation_id, trace_id, "user", message)
+    await _persist(conversation_id, trace_id, "user", message, user_id=user_id)
 
     if not s.llm_configured:
         reply = (
             "LLM endpoint is not configured yet. Fill in `.env` (LLM_BASE_URL, LLM_API_KEY, "
             "LLM_MODEL) and restart — then I can run at full capacity."
         )
-        await _persist(conversation_id, trace_id, "assistant", reply, meta={"llm": "unconfigured"})
+        await _persist(conversation_id, trace_id, "assistant", reply, user_id=user_id, meta={"llm": "unconfigured"})
         return {"reply": reply, "llm": "unconfigured", "trace_id": trace_id}
 
     history = await _history(conversation_id, limit=12)
@@ -40,10 +40,10 @@ async def handle_chat(message: str, conversation_id: str) -> dict:
     except Exception as e:  # noqa: BLE001 — any LLM failure becomes a structured error card (doc section 45)
         log.error("chat_llm_failed", error=str(e))
         reply = f"⚠️ I could not reach the model endpoint, so I could not process that. ({e})"
-        await _persist(conversation_id, trace_id, "assistant", reply, meta={"error": True})
+        await _persist(conversation_id, trace_id, "assistant", reply, user_id=user_id, meta={"error": True})
         return {"reply": reply, "llm": "error", "trace_id": trace_id}
 
-    await _persist(conversation_id, trace_id, "assistant", reply)
+    await _persist(conversation_id, trace_id, "assistant", reply, user_id=user_id)
     return {"reply": reply, "llm": "ok", "trace_id": trace_id}
 
 
@@ -69,8 +69,8 @@ def _select_history(conversation_id: str, limit: int):
     return select(ChatMessage).where(ChatMessage.id.in_(subq)).order_by(ChatMessage.id.asc())
 
 
-async def _persist(conversation_id: str, trace_id: str, role: str, content: str, meta: dict | None = None) -> None:
+async def _persist(conversation_id: str, trace_id: str, role: str, content: str, meta: dict | None = None, user_id: int | None = None) -> None:
     factory = get_session_factory()
     async with factory() as session:
-        session.add(ChatMessage(conversation_id=conversation_id, trace_id=trace_id, role=role, content=content, meta=meta or {}))
+        session.add(ChatMessage(conversation_id=conversation_id, trace_id=trace_id, role=role, content=content, meta=meta or {}, user_id=user_id))
         await session.commit()

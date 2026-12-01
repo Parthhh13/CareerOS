@@ -4,9 +4,11 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_current_user
 from app.core.audit import audit
 from app.core.config import get_settings
 from app.core.logging import new_trace_id, set_trace_id
+from app.database.models.user import User
 from app.db.session import get_session
 from app.domain.chat_service import handle_chat
 from app.security.permissions import registry
@@ -26,7 +28,7 @@ class ChatResponse(BaseModel):
 
 
 @router.get("/health")
-async def health(db: AsyncSession = Depends(get_session)) -> dict:  # noqa: B008
+async def health(db: AsyncSession = Depends(get_session)) -> dict:
     await db.execute(text("SELECT 1"))
     s = get_settings()
     return {
@@ -38,21 +40,22 @@ async def health(db: AsyncSession = Depends(get_session)) -> dict:  # noqa: B008
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(req: ChatRequest) -> ChatResponse:
+async def chat(req: ChatRequest, user: User = Depends(get_current_user)) -> ChatResponse:
     set_trace_id(new_trace_id())
-    result = await handle_chat(req.message, req.conversation_id)
+    result = await handle_chat(req.message, req.conversation_id, user_id=user.id)
     await audit.action(
         action="CHAT_TURN",
         actor="user",
         reason=req.message[:200],
         parameters={"conversation_id": req.conversation_id},
         results={"llm": result["llm"]},
+        user_id=user.id,
     )
     return ChatResponse(**result)
 
 
 @router.get("/summary")
-async def summary(db: AsyncSession = Depends(get_session)) -> dict:  # noqa: B008
+async def summary(db: AsyncSession = Depends(get_session)) -> dict:
     """Dashboard card counts — zeros for now, real data from Sprint 3+."""
     return {
         "jobs": {"new": 0, "strong": 0, "applications": 0},

@@ -14,6 +14,7 @@ class Audit:
         status: str = "ok",
         latency_ms: int | None = None,
         run_id: int | None = None,
+        user_id: int | None = None,
     ) -> None:
         factory = get_session_factory()
         async with factory() as session:
@@ -32,6 +33,7 @@ class Audit:
             session.add(
                 AuditLog(
                     trace_id=get_trace_id(),
+                    user_id=user_id,
                     action=f"TOOL_{tool.upper()}",
                     actor="agent",
                     reason=None,
@@ -48,12 +50,14 @@ class Audit:
         reason: str | None = None,
         parameters: dict | None = None,
         results: dict | None = None,
+        user_id: int | None = None,
     ) -> None:
         factory = get_session_factory()
         async with factory() as session:
             session.add(
                 AuditLog(
                     trace_id=get_trace_id(),
+                    user_id=user_id,
                     action=action,
                     actor=actor,
                     reason=reason,

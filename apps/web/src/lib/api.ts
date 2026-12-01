@@ -1,42 +1,120 @@
-export interface Summary {
-  jobs: { new: number; strong: number; applications: number };
-  applications: { active: number; interviews: number };
-  interviews: { upcoming: number };
-  resume: { versions: number };
+export interface User {
+  user_id: number;
+  username: string;
+  full_name?: string | null;
 }
 
-export interface Health {
-  status: string;
-  env: string;
-  llm_configured: boolean;
-  llm_endpoint: string;
+const TOKEN_KEY = "careeros_token";
+
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
 }
 
-export interface ToolInfo {
-  name: string;
-  description: string;
-  permission: string;
+export function setToken(token: string): void {
+  localStorage.setItem(TOKEN_KEY, token);
 }
 
-export interface ChatTurn {
-  role: "user" | "assistant";
-  content: string;
-  traceId?: string;
+export function clearToken(): void {
+  localStorage.removeItem(TOKEN_KEY);
 }
 
-async function json<T>(res: Response): Promise<T> {
-  if (!res.ok) throw new Error(`API ${res.status}`);
+export interface AuthResponse {
+  token: string;
+  username: string;
+  full_name: string | null;
+  user_id: number;
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers as Record<string, string> | undefined),
+  };
+  const res = await fetch(path, { ...options, headers });
+  if (res.status === 401) {
+    clearToken();
+    window.dispatchEvent(new Event("careeros:unauthorized"));
+    throw new Error("Not authenticated");
+  }
+  if (!res.ok) {
+    const detail = await res.json().catch(() => ({}));
+    throw new Error((detail as { detail?: string }).detail ?? `API ${res.status}`);
+  }
   return res.json() as Promise<T>;
 }
 
 export const api = {
-  health: () => fetch("/api/health").then((r) => json<Health>(r)),
-  summary: () => fetch("/api/summary").then((r) => json<Summary>(r)),
-  tools: () => fetch("/api/tools").then((r) => json<{ tools: ToolInfo[] }>(r)),
-  chat: (message: string, conversationId: string) =>
-    fetch("/api/chat", {
+  // auth
+  register: (username: string, password: string, fullName?: string) =>
+    fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password, full_name: fullName || null }),
+    }).then((r) => {
+      if (!r.ok) return r.json().then((d) => Promise.reject(new Error(d.detail ?? `API ${r.status}`)));
+      return r.json() as Promise<AuthResponse>;
+    }),
+  login: (username: string, password: string) =>
+    fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    }).then((r) => {
+      if (!r.ok) return r.json().then((d) => Promise.reject(new Error(d.detail ?? `API ${r.status}`)));
+      return r.json() as Promise<AuthResponse>;
+    }),
+  me: () => request<User>("/api/auth/me"),
+
+  // health / summary / tools (public)
+  health: () => fetch("/api/health").then((r) => r.json() as Promise<import("./types").Health>),
+  summary: () => fetch("/api/summary").then((r) => r.json() as Promise<import("./types").Summary>),
+  tools: () => fetch("/api/tools").then((r) => r.json() as Promise<{ tools: import("./types").ToolInfo[] }>),
+
+  // chat (auth)
+  chat: (message: string, conversationId: string) =>
+    request<{ reply: string; llm: string; trace_id: string }>("/api/chat", {
+      method: "POST",
       body: JSON.stringify({ message, conversation_id: conversationId }),
-    }).then((r) => json<{ reply: string; llm: string; trace_id: string }>(r)),
+    }),
+
+  // career brain (auth)
+  getProfile: () => request<{ profile: import("./types").CandidateProfile | null }>("/api/career/profile"),
+  putProfile: (p: import("./types").CandidateProfileInput) =>
+    request<{ profile: import("./types").CandidateProfile }>("/api/career/profile", {
+      method: "PUT",
+      body: JSON.stringify(p),
+    }),
+  list: <T>(resource: string) => request<{ [k: string]: T[] }>(`/api/career/${resource}`),
+  create: <T>(resource: string, body: unknown, singular: string) =>
+    request<{ [k: string]: T }>(`/api/career/${resource}`, { method: "POST", body: JSON.stringify(body) }).then(
+      (r) => r[singular] as T
+    ),
+  update: <T>(resource: string, id: number, body: unknown, singular: string) =>
+    request<{ [k: string]: T }>(`/api/career/${resource}/${id}`, { method: "PUT", body: JSON.stringify(body) }).then(
+      (r) => r[singular] as T
+    ),
+  remove: (resource: string, id: number) =>
+    request<{ deleted: number }>(`/api/career/${resource}/${id}`, { method: "DELETE" }),
+
+  // resume import (auth)
+  uploadResume: (file: File) => {
+    const token = getToken();
+    const form = new FormData();
+    form.append("file", file);
+    return fetch("/api/resume/upload", {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+    }).then((r) => {
+      if (!r.ok) return r.json().then((d) => Promise.reject(new Error(d.detail ?? `API ${r.status}`)));
+      return r.json() as Promise<import("./types").ImportDraftsResponse>;
+    });
+  },
+  commitDrafts: (drafts: import("./types").CommitDrafts) =>
+    request<{ committed: Record<string, number> }>("/api/resume/commit", {
+      method: "POST",
+      body: JSON.stringify(drafts),
+    }),
 };
