@@ -5,6 +5,7 @@ Sprint 1: local LLM (user's hosted endpoint, OpenAI-compatible) + embeddings.
 Cloud and vision are stubs activated later.
 """
 import asyncio
+from pathlib import Path
 
 import httpx
 
@@ -55,10 +56,15 @@ class LLMError(RuntimeError):
 class LLMClient:
     """Minimal async OpenAI-compatible client (chat completions + embeddings)."""
 
+    # Use the system CA bundle: internally-hosted endpoints (e.g. https://api.ai.oac)
+    # may not chain to certifi's bundled roots.
+    SYSTEM_CA = "/etc/ssl/certs/ca-certificates.crt"
+
     def __init__(self, config: dict, timeout: float = 60.0, max_retries: int = 2) -> None:
         self.config = config
         self.timeout = timeout
         self.max_retries = max_retries
+        self._verify = self.SYSTEM_CA if Path(self.SYSTEM_CA).exists() else True
 
     def _headers(self) -> dict:
         return {
@@ -72,7 +78,7 @@ class LLMClient:
         last_err: Exception | None = None
         for attempt in range(self.max_retries + 1):
             try:
-                async with httpx.AsyncClient(timeout=self.timeout) as client:
+                async with httpx.AsyncClient(timeout=self.timeout, verify=self._verify) as client:
                     resp = await client.post(url, json=payload, headers=self._headers())
                 resp.raise_for_status()
                 data = resp.json()
@@ -88,7 +94,7 @@ class LLMClient:
         url = f"{self.config['base_url'].rstrip('/')}/embeddings"
         payload = {"model": self.config["model"], "input": texts}
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
+            async with httpx.AsyncClient(timeout=self.timeout, verify=self._verify) as client:
                 resp = await client.post(url, json=payload, headers=self._headers())
             resp.raise_for_status()
             data = resp.json()
@@ -99,7 +105,7 @@ class LLMClient:
     async def health(self) -> bool:
         """Cheap availability probe (non-fatal at startup)."""
         try:
-            async with httpx.AsyncClient(timeout=5.0) as client:
+            async with httpx.AsyncClient(timeout=5.0, verify=self._verify) as client:
                 resp = await client.get(f"{self.config['base_url'].rstrip('/')}/models", headers=self._headers())
             return resp.status_code < 500
         except Exception:  # noqa: BLE001

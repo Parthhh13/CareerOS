@@ -21,9 +21,10 @@ web:
 	cd apps/web && npm run dev
 
 dev: db
+	@mkdir -p logs
 	@echo "Starting API (:8000) and web (:5173) in background with live reload..."
-	cd apps/api && nohup uv run --project ../.. uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 > ../../logs/api.log 2>&1 & echo $$! > ../../logs/api.pid
-	cd apps/web && nohup npm run dev > ../../logs/web.log 2>&1 & echo $$! > ../../logs/web.pid
+	cd apps/api && nohup uv run --project ../.. uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 > ../../logs/api.log 2>&1 & echo $$! > logs/api.pid
+	cd apps/web && nohup npm run dev > ../../logs/web.log 2>&1 & echo $$! > logs/web.pid
 	@sleep 3
 	@echo "API   -> http://localhost:8000/docs"
 	@echo "Web   -> http://localhost:5173"
@@ -40,4 +41,4 @@ migrate:
 
 stop:
 	@for f in logs/api.pid logs/web.pid; do if [ -f $$f ]; then kill $$(cat $$f) 2>/dev/null; rm -f $$f; fi; done
-	@pkill -f "uvicorn app.main:app" 2>/dev/null; pkill -f "vite" 2>/dev/null; exit 0
+	@pkill -f "uvicorn app.main:app" 2>/dev/null; pkill -f "apps/web/node_modules/.bin/vite" 2>/dev/null; exit 0
