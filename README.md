@@ -61,6 +61,13 @@ make lint       # ruff
 
 ## Status
 
-- **Sprint 1 (Phase 0 — Foundation): done** — monorepo, DB, FastAPI `/chat`, model
-  router, audit logging, React shell with live reload.
-- Sprint 2 (Phase 1 — Career Brain): candidate profile, Evidence Bank, resume import.
+- **All 11 phases complete** (Foundation → Career Brain → Job Discovery → Job Intelligence →
+  Conversational Dashboard → Resume Intelligence → Application Preparation →
+  ATS/Browser readiness → Outreach → Email Intelligence → Interview Agent →
+  Learning/Optimization).
+- **First MVP journey works end-to-end**: find jobs → score → explain → tailor → prepare →
+  review → approve → apply via link → track → learn.
+- 101 tests passing; evidence-grounded generation with DRDO restrictions enforced;
+  human approval gates on all consequential actions.
+- Remaining runtime integrations (not required for the core system): Gmail OAuth connector
+  (email payloads already supported), SMTP auto-send, Workday tenant tuning.

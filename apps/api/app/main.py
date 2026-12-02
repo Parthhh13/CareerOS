@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text as sa_text
 
 from app.api.routes.agent import router as agent_router
+from app.api.routes.analytics import router as analytics_router
 from app.api.routes.api import router
 from app.api.routes.applications import router as applications_router
 from app.api.routes.auth import router as auth_router
@@ -177,6 +178,7 @@ def create_app() -> FastAPI:
     app.include_router(outreach_router, prefix="/api")
     app.include_router(email_router, prefix="/api")
     app.include_router(interview_router, prefix="/api")
+    app.include_router(analytics_router, prefix="/api")
     app.include_router(career_router, prefix="/api")
     app.include_router(jobs_router, prefix="/api")
     app.include_router(intelligence_router, prefix="/api")
