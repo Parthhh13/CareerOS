@@ -8,6 +8,7 @@ from sqlalchemy import text as sa_text
 from app.api.routes.api import router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.career import router as career_router
+from app.api.routes.jobs import router as jobs_router
 from app.api.routes.resume_import import router as resume_router
 from app.core.config import get_settings
 from app.core.logging import get_logger, setup_logging
@@ -20,7 +21,40 @@ log = get_logger(__name__)
 
 
 def _register_core_tools() -> None:
-    """Register Sprint 1 core tools (doc section 25). Expanded in later sprints."""
+    """Register orchestrator tools (doc section 25). Expanded in later sprints."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import select
+
+    from app.database.models.jobs import Job
+    from app.db.session import get_session_factory
+
+    @registry.register("search_jobs", "Search the stored job feed by keyword/location/freshness.", Permission.READ_ONLY)
+    async def search_jobs(keyword: str | None = None, location: str | None = None,
+                          posted_within_days: int | None = None, limit: int = 10) -> dict:
+        factory = get_session_factory()
+        async with factory() as db:
+            query = select(Job)
+            if keyword:
+                kw = f"%{keyword.lower()}%"
+                query = query.where(
+                    Job.title_normalized.like(kw) | Job.title.like(kw) | Job.company_name.like(kw)
+                )
+            if location:
+                query = query.where(Job.location_normalized == location.lower())
+            if posted_within_days:
+                cutoff = datetime.now(UTC) - timedelta(days=posted_within_days)
+                query = query.where(Job.posted_at >= cutoff)
+            rows = (await db.execute(query.order_by(Job.posted_at.desc().nullslast()).limit(limit))).scalars().all()
+            return {
+                "count": len(rows),
+                "jobs": [
+                    {"id": j.id, "company": j.company_name, "title": j.title,
+                     "location": j.location, "status": j.status,
+                     "application_url": j.application_url}
+                    for j in rows
+                ],
+            }
 
     @registry.register("get_system_status", "Report system/model status.", Permission.READ_ONLY)
     async def get_system_status() -> dict:
@@ -43,7 +77,10 @@ async def lifespan(app: FastAPI):
     client = LLMClient(ModelRouter().chat_config)
     ok = await client.health()
     log.info("startup", llm_endpoint=get_settings().llm_base_url, llm_reachable=ok)
+    from app.workflows.job_search.scheduler import start_scheduler, stop_scheduler
+    start_scheduler(get_settings().discovery_schedule)
     yield
+    stop_scheduler()
     await dispose_engine()
 
 
@@ -58,6 +95,7 @@ def create_app() -> FastAPI:
     app.include_router(router, prefix="/api")
     app.include_router(auth_router, prefix="/api")
     app.include_router(career_router, prefix="/api")
+    app.include_router(jobs_router, prefix="/api")
     app.include_router(resume_router, prefix="/api")
     return app
 

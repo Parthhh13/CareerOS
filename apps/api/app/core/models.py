@@ -18,6 +18,9 @@ log = get_logger(__name__)
 class ModelRouter:
     """Resolves a task type to the configured model endpoint."""
 
+    # System CA bundle: internally-hosted endpoints may not chain to certifi's roots.
+    SYSTEM_CA = "/etc/ssl/certs/ca-certificates.crt"
+
     def __init__(self) -> None:
         s = get_settings()
         self._chat = {
@@ -56,15 +59,12 @@ class LLMError(RuntimeError):
 class LLMClient:
     """Minimal async OpenAI-compatible client (chat completions + embeddings)."""
 
-    # Use the system CA bundle: internally-hosted endpoints (e.g. https://api.ai.oac)
-    # may not chain to certifi's bundled roots.
-    SYSTEM_CA = "/etc/ssl/certs/ca-certificates.crt"
-
     def __init__(self, config: dict, timeout: float = 60.0, max_retries: int = 2) -> None:
         self.config = config
         self.timeout = timeout
         self.max_retries = max_retries
-        self._verify = self.SYSTEM_CA if Path(self.SYSTEM_CA).exists() else True
+        ca = ModelRouter.SYSTEM_CA
+        self._verify = ca if Path(ca).exists() else True
 
     def _headers(self) -> dict:
         return {

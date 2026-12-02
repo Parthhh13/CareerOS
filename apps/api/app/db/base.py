@@ -12,6 +12,7 @@ from app.database.models.career import (
     Skill,
 )
 from app.database.models.chat import ChatMessage
+from app.database.models.jobs import Company, Job, JobSource
 from app.database.models.user import User
 from app.db.base_class import Base
 
@@ -25,9 +26,12 @@ __all__ = [
     "CandidatePreference",
     "Certification",
     "ChatMessage",
+    "Company",
     "Education",
     "Evidence",
     "Experience",
+    "Job",
+    "JobSource",
     "Project",
     "Skill",
     "ToolCall",

@@ -3,6 +3,7 @@ import Sidebar from "./components/Sidebar";
 import ChatPane from "./components/ChatPane";
 import StatCards from "./components/StatCards";
 import ProfileTab from "./components/ProfileTab";
+import JobsTab from "./components/JobsTab";
 import ResumeImport from "./components/ResumeImport";
 import LoginScreen from "./components/LoginScreen";
 import { AuthProvider, useAuth } from "./lib/auth";
@@ -54,6 +55,8 @@ function Shell() {
           <div className="flex-1 overflow-y-auto p-6">
             <ResumeImport onImported={() => setProfileKey((k) => k + 1)} />
           </div>
+        ) : active === "jobs" || active === "jobsearch" ? (
+          <JobsTab />
         ) : (
           <>
             <StatCards summary={summary} />

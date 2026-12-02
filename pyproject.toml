@@ -20,6 +20,7 @@ dependencies = [
     "bcrypt>=4.2",
     "pdfplumber>=0.11",
     "python-multipart>=0.0.12",
+    "apscheduler>=3.10",
 ]
 
 [dependency-groups]

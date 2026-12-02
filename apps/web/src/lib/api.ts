@@ -79,6 +79,16 @@ export const api = {
       body: JSON.stringify({ message, conversation_id: conversationId }),
     }),
 
+  // jobs (auth)
+  jobsFeed: (queryString: string) =>
+    request<import("./jobTypes").JobsFeed>(`/api/jobs?${queryString}`),
+  jobsSummary: () => request<import("./jobTypes").JobsSummary>("/api/jobs/summary"),
+  discoverJobs: () =>
+    request<{ stats: import("./jobTypes").DiscoveryStats }>("/api/jobs/discover", {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+
   // career brain (auth)
   getProfile: () => request<{ profile: import("./types").CandidateProfile | null }>("/api/career/profile"),
   putProfile: (p: import("./types").CandidateProfileInput) =>

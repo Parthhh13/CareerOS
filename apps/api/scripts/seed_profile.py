@@ -10,10 +10,8 @@ Run: cd apps/api && PYTHONPATH=. uv run --project ../.. python -m scripts.seed_p
 import asyncio
 import sys
 
-from sqlalchemy import select, text as sql_text
-
 from app.core.auth import hash_password
-from app.core.logging import setup_logging, get_logger
+from app.core.logging import get_logger, setup_logging
 from app.database.models.career import (
     AnswerBankItem,
     Candidate,
@@ -25,7 +23,9 @@ from app.database.models.career import (
     Skill,
 )
 from app.database.models.user import User
-from app.db.session import get_session_factory, dispose_engine
+from app.db.session import dispose_engine, get_session_factory
+from sqlalchemy import select
+from sqlalchemy import text as sql_text
 
 log = get_logger("seed_profile")
 
@@ -416,8 +416,8 @@ async def seed() -> None:
         await db.commit()
 
         # --- embed all evidence rows ---
-        from app.intelligence.embeddings.service import embed_texts
         from app.database.models.career import Evidence as Ev
+        from app.intelligence.embeddings.service import embed_texts
 
         rows = (await db.execute(select(Ev).where(Ev.user_id == uid))).scalars().all()
         texts = [

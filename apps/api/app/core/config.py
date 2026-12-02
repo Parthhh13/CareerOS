@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     # --- Orchestrator ---
     autonomy_level: int = 2
 
+    # --- Scheduler ---
+    discovery_schedule: str = "08:30"  # daily discovery run (Asia/Kolkata)
+
     # --- Storage ---
     storage_dir: str = str(ROOT / "storage")
 
