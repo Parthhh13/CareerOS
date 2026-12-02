@@ -6,6 +6,8 @@ const STATUS_STYLES: Record<string, string> = {
   NEW: "bg-neon-green/15 border-neon-green/40 text-neon-green",
   ACTIVE: "bg-neon-cyan/10 border-neon-cyan/30 text-neon-cyan",
   ARCHIVED: "bg-ink-800 border-ink-600 text-slate-500",
+  NOT_AI: "bg-ink-800 border-ink-600 text-slate-600",
+  YOE_HIGH: "bg-neon-amber/10 border-neon-amber/30 text-neon-amber",
 };
 
 function daysAgo(iso?: string | null): string {
@@ -22,6 +24,7 @@ export default function JobsTab() {
   const [keyword, setKeyword] = useState("");
   const [location, setLocation] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [aiOnly, setAiOnly] = useState(true);
   const [page, setPage] = useState(1);
   const [discovering, setDiscovering] = useState(false);
   const [stats, setStats] = useState<DiscoveryStats | null>(null);
@@ -31,6 +34,7 @@ export default function JobsTab() {
     if (keyword) params.set("keyword", keyword);
     if (location) params.set("location", location);
     if (statusFilter) params.set("status", statusFilter);
+    params.set("ai_only", String(aiOnly));
     params.set("page", String(page));
     const [f, s] = await Promise.all([
       api.jobsFeed(params.toString()),
@@ -38,7 +42,7 @@ export default function JobsTab() {
     ]);
     setFeed(f);
     setSummary(s);
-  }, [keyword, location, statusFilter, page]);
+  }, [keyword, location, statusFilter, aiOnly, page]);
 
   useEffect(() => {
     load().catch(() => {});
@@ -64,8 +68,8 @@ export default function JobsTab() {
           <div>
             <div className="text-sm font-medium text-white">Jobs</div>
             <div className="text-[11px] text-slate-500">
-              {summary ? `${summary.jobs.total} jobs · ${summary.jobs.new} new (last 7 days)` : "Loading…"}
-              {" "}· daily discovery at 8:30 AM IST
+              {summary ? `${summary.jobs.total} AI-relevant jobs · ${summary.jobs.new} new (7d)` : "Loading…"}
+              {" "}· daily discovery 8:30 AM IST
             </div>
           </div>
           <button
@@ -115,7 +119,17 @@ export default function JobsTab() {
             <option value="NEW">NEW (≤7 days)</option>
             <option value="ACTIVE">ACTIVE</option>
             <option value="ARCHIVED">ARCHIVED</option>
+            <option value="YOE_HIGH">YOE too high</option>
+            <option value="NOT_AI">Not AI (hidden by default)</option>
           </select>
+          <label className="flex items-center gap-1.5 text-[11px] text-slate-400 px-2">
+            <input
+              type="checkbox"
+              checked={aiOnly}
+              onChange={(e) => { setAiOnly(e.target.checked); setPage(1); }}
+            />
+            AI jobs only
+          </label>
         </div>
       </div>
 
@@ -176,6 +190,7 @@ function JobCard({ job }: { job: Job }) {
             {salary && <span className="text-neon-green"> · {salary}</span>}
             <span className="text-slate-600"> · posted {daysAgo(job.posted_at)}</span>
             {job.applicants_count != null && <span className="text-slate-600"> · {job.applicants_count} applicants</span>}
+            {job.yoe_required != null && <span className="text-slate-500"> · {job.yoe_required}+ YOE</span>}
           </div>
           {job.skills && job.skills.length > 0 && (
             <div className="flex gap-1.5 flex-wrap mt-2">

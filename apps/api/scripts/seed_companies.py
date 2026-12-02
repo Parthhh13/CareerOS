@@ -59,6 +59,49 @@ WATCHLIST = [
 ]
 
 
+# --- Small companies / startups across all India metros (user: "definitely want to target those") ---
+SMALL_COMPANIES = [
+    # Delhi NCR (Gurgaon/Delhi/Noida)
+    ("Zomato", "startup"), ("BharatPe", "startup"), ("Zopper", "startup"), ("Wingify", "startup"),
+    ("Info Edge", "startup"), ("PolicyX", "startup"), ("LexStart", "startup"), ("Sila", "startup"),
+    ("Classplus", "startup"), ("Lead School", "startup"), ("Physics Wallah", "startup"), ("upGrad", "startup"),
+    ("Scaler", "startup"), ("InterviewBit", "startup"), ("Sokrati", "startup"), ("Netmeds", "startup"),
+    ("1mg", "startup"), ("PharmEasy", "startup"), ("Practo", "startup"), ("CityMall", "startup"),
+    ("DealShare", "startup"), ("Bijak", "startup"), ("ElasticRun", "startup"), ("Shiprocket", "startup"),
+    ("Vahan", "startup"), ("Apna", "startup"), ("Cutshort", "startup"), ("Instahyre", "startup"),
+    ("Angel One", "startup"), ("Scripbox", "startup"), ("Kuvera", "startup"), ("INDmoney", "startup"),
+    ("Jiraaf", "startup"), ("GoldenPi", "startup"), ("WintWealth", "startup"), ("Aspora", "startup"),
+    ("Juspay", "startup"), ("HyperVerge", "startup"), ("Signzy", "startup"), ("Setu", "startup"),
+    ("Kissht", "startup"), ("Simpl", "startup"), ("Zest", "startup"), ("Yubi", "startup"),
+    ("Perfios", "startup"), ("Cloudsek", "startup"), ("CoreStack", "startup"), ("Facilio", "startup"),
+    ("Kissflow", "startup"), ("Freshworks", "startup"), ("Zoho", "startup"), ("Postman", "startup"),
+    ("BrowserStack", "startup"), ("Innovaccer", "startup"), ("Chargebee", "startup"), ("Whatfix", "startup"),
+    ("MoEngage", "startup"), ("CleverTap", "startup"), ("Netcore", "startup"), ("Mindtickle", "startup"),
+    ("Observe.AI", "startup"), ("Uniphore", "startup"), ("Yellow.ai", "startup"), ("Haptik", "startup"),
+    ("Gupshup", "startup"), ("Sarvam AI", "startup"), ("Krutrim", "startup"), ("Quantiphi", "startup"),
+    ("Fractal Analytics", "startup"), ("Tiger Analytics", "startup"), ("Gramener", "startup"),
+    ("Tredence", "startup"), ("TheMathCompany", "startup"), ("Latentview", "startup"), ("M2P Fintech", "startup"),
+    ("Zeta", "startup"), ("Amagi", "startup"), ("Sirion", "startup"), ("Icertis", "startup"),
+    ("Ushur", "startup"), ("Wati", "startup"), ("Rocketium", "startup"), ("Airtribe", "startup"),
+    ("Nagarro", "startup"), ("EPAM", "mnc"), ("Globant", "mnc"), ("Thoughtworks", "mnc"),
+    # Bangalore
+    ("Swiggy", "startup"), ("Razorpay", "startup"), ("CRED", "startup"), ("Meesho", "startup"),
+    ("Zepto", "startup"), ("Groww", "startup"), ("Dream11", "startup"), ("Lenskart", "startup"),
+    ("Urban Company", "startup"), ("Nykaa", "startup"), ("Cars24", "startup"), ("Spinny", "startup"),
+    ("Upstox", "startup"), ("Zerodha", "startup"), ("Rippling", "startup"), ("Deel", "startup"),
+    ("Darwinbox", "startup"), ("Hasura", "startup"), ("Airbase", "startup"), ("Dataweave", "startup"),
+    ("Fynd", "startup"), ("Gofynd", "startup"), ("Wishlink", "startup"), ("Mensa Brands", "startup"),
+    ("Wakefit", "startup"), ("boAt", "startup"), ("Noise", "startup"), ("Honasa", "startup"),
+    ("Zetwerk", "startup"), ("OfBusiness", "startup"), ("Moglix", "startup"), ("Rapido", "startup"),
+    ("Porter", "startup"), ("Dunzo", "startup"), ("Flipkart", "startup"), ("Myntra", "startup"),
+    ("PhonePe", "startup"), ("Paytm", "startup"), ("Paytm Money", "startup"),
+    # Hyderabad / Pune / Mumbai / Chennai
+    ("Salesforce India", "mnc"), ("Virtusa", "mnc"), ("Zenoti", "startup"), ("Zensar", "startup"),
+    ("FirstCry", "startup"), ("Brainvire", "startup"), ("Mindbowser", "startup"), ("Simform", "startup"),
+    ("Zeus Systems", "startup"), ("Zenayer", "startup"), ("Jungleworks", "startup"), ("Ksolves", "startup"),
+]
+
+
 def norm(name: str) -> str:
     return re.sub(r"\s+", " ", name.lower().strip())
 
@@ -68,12 +111,13 @@ async def seed() -> None:
     async with factory() as db:
         existing = {c.name for c in (await db.execute(select(Company))).scalars().all()}
         added = 0
-        for name, tier in WATCHLIST:
-            clean = name.strip()
-            if clean in existing:
-                continue
-            db.add(Company(name=clean, normalized_name=norm(clean), tier=tier, aliases=[]))
-            added += 1
+        for source in (WATCHLIST, SMALL_COMPANIES):
+            for name, tier in source:
+                clean = name.strip()
+                if clean in existing:
+                    continue
+                db.add(Company(name=clean, normalized_name=norm(clean), tier=tier, aliases=[]))
+                added += 1
         await db.commit()
         total = len((await db.execute(select(Company))).scalars().all())
         print(f"watchlist: added {added}, total {total} companies")

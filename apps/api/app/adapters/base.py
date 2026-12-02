@@ -22,6 +22,7 @@ class RawJob:
     salary_max: float | None = None
     salary_currency: str | None = None
     employment: str | None = None
+    experience_required: str | None = None
     description: str | None = None
     skills: list[str] = field(default_factory=list)
     application_url: str | None = None

@@ -24,13 +24,27 @@ async def list_jobs(
     source: str | None = None,
     status: str | None = None,
     posted_within_days: int | None = None,
+    ai_only: bool = True,
+    max_yoe: float | None = None,
     page: int = 1,
     page_size: int = 25,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_session),
 ) -> dict:
-    """Job feed with filters: keyword, location, source, status, freshness, pagination."""
+    """Job feed with filters. Defaults: AI-relevant only, experience ceiling 3.
+
+    ai_only=false shows everything (incl. NOT_AI/YOE_HIGH) for manual review.
+    """
     query = select(Job)
+    if ai_only:
+        query = query.where(Job.ai_relevant == True)
+        query = query.where(Job.status.notin_(["NOT_AI", "YOE_HIGH"]))
+        if max_yoe is None:
+            from sqlalchemy import or_
+
+            query = query.where(or_(Job.yoe_required.is_(None), Job.yoe_required <= 3.0))
+    if max_yoe is not None:
+        query = query.where(Job.yoe_required <= max_yoe)
     if keyword:
         kw = f"%{keyword.lower()}%"
         query = query.where(
@@ -62,15 +76,31 @@ async def list_jobs(
 async def jobs_summary(
     user: User = Depends(get_current_user), db: AsyncSession = Depends(get_session)
 ) -> dict:
-    """Real dashboard counts."""
+    """Real dashboard counts — AI-relevant, applicable jobs only."""
+    from sqlalchemy import or_
+
     now = datetime.now(UTC)
-    week_ago = now - timedelta(days=7)
-    total = (await db.execute(select(func.count()).select_from(Job))).scalar()
+    total = (
+        await db.execute(
+            select(func.count()).select_from(Job).where(
+                Job.ai_relevant == True,
+                Job.status.notin_(["NOT_AI", "YOE_HIGH"]),
+                or_(Job.yoe_required.is_(None), Job.yoe_required <= 3.0),
+            )
+        )
+    ).scalar()
     new_week = (
-        await db.execute(select(func.count()).select_from(Job).where(Job.status == "NEW"))
+        await db.execute(
+            select(func.count()).select_from(Job).where(
+                Job.status == "NEW",
+                Job.ai_relevant == True,
+            )
+        )
     ).scalar()
     by_status = dict(
-        (await db.execute(select(Job.status, func.count()).group_by(Job.status))).all()
+        (await db.execute(
+            select(Job.status, func.count()).where(Job.ai_relevant == True).group_by(Job.status)
+        )).all()
     )
     return {"jobs": {"total": total, "new": new_week}, "by_status": by_status}
 
@@ -133,6 +163,8 @@ def _job_dict(j: Job) -> dict:
         "posted_at": j.posted_at.isoformat() if j.posted_at else None,
         "applicants_count": j.applicants_count,
         "status": j.status,
+        "ai_relevant": j.ai_relevant,
+        "yoe_required": j.yoe_required,
         "description": (j.description[:400] + "…") if j.description and len(j.description) > 400 else j.description,
         "first_discovered_at": j.first_discovered_at.isoformat(),
         "last_seen_at": j.last_seen_at.isoformat(),

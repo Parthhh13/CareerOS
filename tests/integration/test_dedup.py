@@ -17,6 +17,7 @@ def _raw(source: str, job_id: str, company="American Express", title="AI Enginee
         source=source, company=company, title=title, location=location,
         description=description, application_url=f"https://example.com/{job_id}",
         posted_at=datetime.now(UTC) - timedelta(days=1), source_job_id=job_id,
+        experience_required=None,
     )
 
 

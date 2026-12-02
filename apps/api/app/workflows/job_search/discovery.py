@@ -8,12 +8,16 @@ from app.adapters.ashby import AshbySource
 from app.adapters.base import RawJob
 from app.adapters.greenhouse import GreenhouseSource
 from app.adapters.lever import LeverSource
+from app.adapters.smartrecruiters import SmartRecruitersSource
 from app.adapters.workday import WorkdaySource
 from app.core.logging import get_logger
 from app.database.models.jobs import Company, Job
 from app.db.session import get_session_factory
 from app.intelligence.extraction.normalize import (
+    extract_experience_requirement,
     extract_skills,
+    is_ai_relevant,
+    is_applicable_experience,
     normalize_company,
     normalize_location,
     normalize_salary,
@@ -32,6 +36,7 @@ ADAPTERS = {
     "lever": LeverSource(),
     "ashby": AshbySource(),
     "workday": WorkdaySource(),
+    "smartrecruiters": SmartRecruitersSource(),
 }
 
 # Freshness policy (doc section 28 + user decisions)
@@ -48,6 +53,7 @@ async def probe_ats(company: Company) -> Company:
         ("greenhouse", company.normalized_name.replace(" ", "")),
         ("lever", company.normalized_name.replace(" ", "")),
         ("ashby", company.normalized_name.replace(" ", "")),
+        ("smartrecruiters", company.normalized_name.replace(" ", "")),
     ]
     for ats_name, board_id in candidates:
         adapter = ADAPTERS[ats_name]
@@ -81,6 +87,16 @@ async def canonicalize(raw: RawJob, db: AsyncSession) -> tuple[Job, bool]:
     description = raw.description
     existing = await find_duplicate(db, fingerprint, company_norm, title_norm, description)
 
+    # JD-level gates (user requirements): AI-relevant only, experience ceiling
+    ai_ok = is_ai_relevant(raw.title, description)
+    yoe = extract_experience_requirement(f"{raw.title}. {description or ''} {raw.experience_required or ''}")
+    yoe_ok = is_applicable_experience(yoe)
+    # irrelevant jobs are stored but flagged ARCHIVED_NOT_AI (searchable, not in feed)
+    if not ai_ok:
+        status = "NOT_AI"
+    elif not yoe_ok:
+        status = "YOE_HIGH"
+
     now = datetime.now(UTC)
     if existing:
         # update last_seen, enrich missing fields, preserve all source refs
@@ -91,12 +107,17 @@ async def canonicalize(raw: RawJob, db: AsyncSession) -> tuple[Job, bool]:
             existing.salary_min, existing.salary_max, existing.salary_currency = salary_min, salary_max, currency
         if raw.posted_at and existing.posted_at is None:
             existing.posted_at = posted_at
+        if not existing.ai_relevant and ai_ok:
+            existing.ai_relevant = ai_ok
+        if existing.yoe_required is None and yoe is not None:
+            existing.yoe_required = yoe
         await merge_source_ref(db, existing.id, raw.source, raw.source_job_id, raw.application_url or existing.application_url)
         return existing, False
 
-    status = "NEW" if (posted_at is None or (now - posted_at).days <= NEW_WINDOW_DAYS) else "ACTIVE"
-    if posted_at and (now - posted_at).days > FRESH_WINDOW_DAYS:
-        status = "ARCHIVED"
+    if ai_ok and yoe_ok:
+        status = "NEW" if (posted_at is None or (now - posted_at).days <= NEW_WINDOW_DAYS) else "ACTIVE"
+        if posted_at and (now - posted_at).days > FRESH_WINDOW_DAYS:
+            status = "ARCHIVED"
 
     job = Job(
         company_id=None,
@@ -118,6 +139,8 @@ async def canonicalize(raw: RawJob, db: AsyncSession) -> tuple[Job, bool]:
         posted_at=posted_at,
         applicants_count=raw.applicants_count,
         status=status,
+        ai_relevant=ai_ok,
+        yoe_required=yoe,
         fingerprint=fingerprint,
     )
     db.add(job)
@@ -127,14 +150,21 @@ async def canonicalize(raw: RawJob, db: AsyncSession) -> tuple[Job, bool]:
 
 
 async def refresh_statuses(db: AsyncSession) -> None:
-    """Age jobs by posted_at: NEW (<=7d) -> ACTIVE (>7d) -> ARCHIVED (>30d)."""
+    """Age jobs by posted_at: NEW (<=7d) -> ACTIVE (>7d) -> ARCHIVED (>30d).
+
+    Only touches AI-relevant jobs (NOT_AI / YOE_HIGH gates are permanent flags).
+    """
     now = datetime.now(UTC)
     await db.execute(
-        text_update("UPDATE jobs SET status = 'ACTIVE' WHERE status = 'NEW' AND posted_at < :cutoff"),
+        text_update(
+            "UPDATE jobs SET status = 'ACTIVE' WHERE status = 'NEW' AND ai_relevant = true AND posted_at < :cutoff"
+        ),
         {"cutoff": now - timedelta(days=NEW_WINDOW_DAYS)},
     )
     await db.execute(
-        text_update("UPDATE jobs SET status = 'ARCHIVED' WHERE status IN ('NEW','ACTIVE') AND posted_at < :cutoff"),
+        text_update(
+            "UPDATE jobs SET status = 'ARCHIVED' WHERE status IN ('NEW','ACTIVE') AND ai_relevant = true AND posted_at < :cutoff"
+        ),
         {"cutoff": now - timedelta(days=FRESH_WINDOW_DAYS)},
     )
 

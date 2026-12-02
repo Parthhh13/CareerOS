@@ -69,6 +69,8 @@ class Job(Base):
     deadline: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     status: Mapped[str] = mapped_column(String(32), default="NEW", index=True)  # NEW | ACTIVE | ARCHIVED | CLOSED
+    ai_relevant: Mapped[bool] = mapped_column(Boolean, default=False, index=True)  # JD-level AI gate
+    yoe_required: Mapped[float | None] = mapped_column(Float, nullable=True, index=True)  # min years from JD
     fingerprint: Mapped[str] = mapped_column(String(64), index=True)  # dedup hash
     embedding = mapped_column(Vector(1024), nullable=True)  # title+description embedding for semantic dedup
 

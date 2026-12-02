@@ -15,6 +15,8 @@ export interface Job {
   posted_at?: string | null;
   applicants_count?: number | null;
   status: string;
+  ai_relevant?: boolean;
+  yoe_required?: number | null;
   description?: string | null;
   first_discovered_at: string;
   last_seen_at: string;
