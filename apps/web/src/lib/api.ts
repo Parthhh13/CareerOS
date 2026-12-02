@@ -103,6 +103,34 @@ export const api = {
   getResumeDiff: (versionId: number) =>
     request<{ diff: { changes: Record<string, unknown>[] } }>(`/api/resumes/${versionId}/diff`),
 
+  // applications (auth)
+  prepareApplication: (jobId: number, force = false) =>
+    request<{ application_id: number; status: string; needs_input?: number; total_questions?: number; message: string; already_prepared?: boolean }>(
+      `/api/applications/prepare`, { method: "POST", body: JSON.stringify({ job_id: jobId, force }) }
+    ),
+  listApplications: (status?: string) =>
+    request<{ applications: import("./types").ApplicationItem[] }>(`/api/applications${status ? `?status=${status}` : ""}`),
+  getApplication: (id: number) =>
+    request<{
+      application: import("./types").ApplicationItem;
+      answers: import("./types").ApplicationAnswerItem[];
+      needs_input: number;
+    }>(`/api/applications/${id}`),
+  answerQuestion: (applicationId: number, question: string, answer: string, saveToBank = true) =>
+    request<{ answered: string; saved_to_bank: boolean }>(`/api/applications/${applicationId}/answer`, {
+      method: "POST",
+      body: JSON.stringify({ question, answer, save_to_bank: saveToBank }),
+    }),
+  approveApplication: (applicationId: number, approve = true) =>
+    request<{ application_id: number; status: string }>(`/api/applications/${applicationId}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ approve }),
+    }),
+  markApplied: (applicationId: number, applied = true) =>
+    request<{ application_id: number; status: string; followup_next_at?: string | null; application_url?: string | null }>(
+      `/api/applications/${applicationId}/mark-applied`, { method: "POST", body: JSON.stringify({ applied }) }
+    ),
+
   // jobs (auth)
   jobsFeed: (queryString: string) =>
     request<import("./jobTypes").JobsFeed>(`/api/jobs?${queryString}`),

@@ -7,6 +7,7 @@ from sqlalchemy import text as sa_text
 
 from app.api.routes.agent import router as agent_router
 from app.api.routes.api import router
+from app.api.routes.applications import router as applications_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.career import router as career_router
 from app.api.routes.intelligence import router as intelligence_router
@@ -169,6 +170,7 @@ def create_app() -> FastAPI:
     app.include_router(router, prefix="/api")
     app.include_router(auth_router, prefix="/api")
     app.include_router(agent_router, prefix="/api")
+    app.include_router(applications_router, prefix="/api")
     app.include_router(career_router, prefix="/api")
     app.include_router(jobs_router, prefix="/api")
     app.include_router(intelligence_router, prefix="/api")

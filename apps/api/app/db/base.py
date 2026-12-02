@@ -13,7 +13,6 @@ from app.database.models.career import (
 )
 from app.database.models.chat import ChatMessage
 from app.database.models.intelligence import JDAnalysis, JobPolicy, JobScore
-from app.database.models.resume_models import CoverNote, ResumeVersion
 from app.database.models.jobs import Company, Job, JobSource
 from app.database.models.user import User
 from app.db.base_class import Base

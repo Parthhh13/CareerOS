@@ -147,3 +147,17 @@ export interface TailoredContent {
   education?: { institution: string; degree: string; field?: string | null; years?: string }[];
   changes?: { section: string; what?: string }[];
 }
+
+export interface ApplicationItem {
+  id: number;
+  job_id: number;
+  company: string;
+  title: string;
+  status: string;
+  application_url?: string | null;
+  resume_version_id?: number | null;
+  applied_at?: string | null;
+  followup_next_at?: string | null;
+  notes?: string | null;
+  updated_at: string;
+}

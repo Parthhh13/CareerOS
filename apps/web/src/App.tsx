@@ -5,6 +5,7 @@ import StatCards from "./components/StatCards";
 import ProfileTab from "./components/ProfileTab";
 import JobsTab from "./components/JobsTab";
 import ResumeTab from "./components/ResumeTab";
+import ApplicationsTab from "./components/ApplicationsTab";
 import LoginScreen from "./components/LoginScreen";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { api, type Health, type Summary, type ToolInfo } from "./lib/api";
@@ -53,6 +54,8 @@ function Shell() {
           <ProfileTab key={profileKey} />
         ) : active === "resume" ? (
           <ResumeTab />
+        ) : active === "applications" ? (
+          <ApplicationsTab />
         ) : active === "jobs" || active === "jobsearch" ? (
           <JobsTab />
         ) : (

@@ -6,17 +6,15 @@ Every bullet must trace to Evidence Bank items — never invented.
 import json
 import re
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.logging import get_logger
 from app.core.models import LLMClient, ModelRouter
 from app.database.models.career import Evidence
-from app.database.models.intelligence import JobScore
 from app.database.models.jobs import Job
 from app.database.models.resume_models import ResumeVersion
 from app.database.models.user import User
 from app.intelligence.embeddings.service import search_evidence
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 log = get_logger(__name__)
 
@@ -71,7 +69,14 @@ def _extract_json(raw: str) -> dict:
 
 async def get_master_resume(user_id: int, db: AsyncSession) -> dict:
     """Build master resume content from the Career Brain (doc section 6/7 = truth source)."""
-    from app.database.models.career import Candidate, Certification, Education, Experience, Project, Skill
+    from app.database.models.career import (
+        Candidate,
+        Certification,
+        Education,
+        Experience,
+        Project,
+        Skill,
+    )
 
     candidate = (await db.execute(select(Candidate).where(Candidate.user_id == user_id))).scalar_one_or_none()
     experience = (await db.execute(select(Experience).where(Experience.user_id == user_id).order_by(Experience.start_date.desc()))).scalars().all()
@@ -139,7 +144,7 @@ async def tailor_resume(job: Job, user: User, db: AsyncSession, force: bool = Fa
                 select(ResumeVersion).where(
                     ResumeVersion.user_id == user.id,
                     ResumeVersion.job_id == job.id,
-                    ResumeVersion.is_master == False,  # noqa: E712
+                    ResumeVersion.is_master == False,
                 )
             )
         ).scalars().first()
