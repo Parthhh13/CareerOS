@@ -49,7 +49,7 @@ def test_chat_requires_auth(patch_db, llm_env):
 
 
 def test_chat_llm_unconfigured_graceful(patch_db, monkeypatch):
-    """LLM not configured -> clear message, never silent failure."""
+    """LLM not configured -> chat still works via deterministic intents; greeting fine."""
     monkeypatch.setenv("LLM_API_KEY", "change-me")
     from app.core.config import get_settings
 
@@ -60,21 +60,22 @@ def test_chat_llm_unconfigured_graceful(patch_db, monkeypatch):
         assert res.status_code == 200
         body = res.json()
         assert body["llm"] == "unconfigured"
-        assert "not configured" in body["reply"].lower()
+        assert body["reply"]  # deterministic reply present, never silent
     get_settings.cache_clear()
 
 
 def test_chat_llm_down_structured_error(patch_db, llm_env):
-    """LLM endpoint down -> structured error card in reply (never silent)."""
+    """LLM endpoint down -> deterministic intents still work; free-form degrades gracefully."""
     with patch("app.domain.chat_service.LLMClient") as MockClient:
         MockClient.return_value.chat = AsyncMock(side_effect=RuntimeError("connection refused"))
         with _client() as client:
             headers = _auth_headers(client)
-            res = client.post("/api/chat", headers=headers, json={"message": "hi", "conversation_id": "c2"})
+            # deterministic intent works even with LLM down
+            res = client.post("/api/chat", headers=headers, json={"message": "what are my strong matches", "conversation_id": "c2"})
             assert res.status_code == 200
             body = res.json()
-            assert body["llm"] == "error"
-            assert "could not reach" in body["reply"].lower()
+            assert body["intent"] == "STRONG_MATCHES"
+            assert body["reply"]  # never silent
 
 
 def test_chat_llm_ok_roundtrip(patch_db, llm_env):

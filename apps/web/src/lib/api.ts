@@ -32,17 +32,29 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers as Record<string, string> | undefined),
   };
-  const res = await fetch(path, { ...options, headers });
+  let res: Response;
+  try {
+    res = await fetch(path, { ...options, headers });
+  } catch {
+    // API process down — connection refused
+    throw new Error("CareerOS API is unreachable — run `make dev` to start it");
+  }
   if (res.status === 401) {
     clearToken();
     window.dispatchEvent(new Event("careeros:unauthorized"));
     throw new Error("Not authenticated");
   }
   if (!res.ok) {
-    const detail = await res.json().catch(() => ({}));
+    const detail = await res.text().then((t) => { try { return JSON.parse(t); } catch { return {}; } }).catch(() => ({}));
     throw new Error((detail as { detail?: string }).detail ?? `API ${res.status}`);
   }
-  return res.json() as Promise<T>;
+  const text = await res.text();
+  if (!text) throw new Error(`API ${res.status}: empty response`);
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error("API returned invalid data");
+  }
 }
 
 export const api = {
@@ -52,19 +64,23 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password, full_name: fullName || null }),
-    }).then((r) => {
-      if (!r.ok) return r.json().then((d) => Promise.reject(new Error(d.detail ?? `API ${r.status}`)));
-      return r.json() as Promise<AuthResponse>;
-    }),
+    })
+      .catch(() => Promise.reject(new Error("CareerOS API is unreachable — run `make dev` to start it")))
+      .then((r) => {
+        if (!r.ok) return r.json().then((d) => Promise.reject(new Error(d.detail ?? `API ${r.status}`)));
+        return r.json() as Promise<AuthResponse>;
+      }),
   login: (username: string, password: string) =>
     fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password }),
-    }).then((r) => {
-      if (!r.ok) return r.json().then((d) => Promise.reject(new Error(d.detail ?? `API ${r.status}`)));
-      return r.json() as Promise<AuthResponse>;
-    }),
+    })
+      .catch(() => Promise.reject(new Error("CareerOS API is unreachable — run `make dev` to start it")))
+      .then((r) => {
+        if (!r.ok) return r.json().then((d) => Promise.reject(new Error(d.detail ?? `API ${r.status}`)));
+        return r.json() as Promise<AuthResponse>;
+      }),
   me: () => request<User>("/api/auth/me"),
 
   // health / summary / tools (public)
@@ -74,10 +90,14 @@ export const api = {
 
   // chat (auth)
   chat: (message: string, conversationId: string) =>
-    request<{ reply: string; llm: string; trace_id: string }>("/api/chat", {
+    request<{ reply: string; card: import("./chatTypes").ChatCard | null; intent: string | null; llm: string; trace_id: string }>(`/api/chat`, {
       method: "POST",
       body: JSON.stringify({ message, conversation_id: conversationId }),
     }),
+  getRun: (runId: number) =>
+    request<{ run: { id: number; status: string; output: { message?: string } | null; error: string | null }; events: unknown[] }>(
+      `/api/agent/runs/${runId}`
+    ),
 
   // jobs (auth)
   jobsFeed: (queryString: string) =>

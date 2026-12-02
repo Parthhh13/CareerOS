@@ -23,6 +23,8 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     reply: str
+    card: dict | None = None
+    intent: str | None = None
     llm: str
     trace_id: str
 
