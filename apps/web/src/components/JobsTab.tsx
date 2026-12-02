@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
+import JobIntelPanel from "./JobIntelPanel";
 import type { DiscoveryStats, Job, JobsFeed, JobsSummary } from "../lib/jobTypes";
 
 const STATUS_STYLES: Record<string, string> = {
@@ -179,6 +180,21 @@ function JobCard({ job }: { job: Job }) {
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
+            {job.fit_score != null && (
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                  job.fit_score >= 85
+                    ? "bg-neon-green/15 text-neon-green"
+                    : job.fit_score >= 70
+                      ? "bg-neon-cyan/15 text-neon-cyan"
+                      : job.fit_score >= 55
+                        ? "bg-neon-amber/15 text-neon-amber"
+                        : "bg-ink-800 text-slate-500"
+                }`}
+              >
+                {job.fit_score}
+              </span>
+            )}
             <span className="text-sm font-medium text-white">{job.title}</span>
             <span className={`text-[10px] px-2 py-0.5 rounded border ${STATUS_STYLES[job.status] ?? STATUS_STYLES.ARCHIVED}`}>
               {job.status}
@@ -202,6 +218,7 @@ function JobCard({ job }: { job: Job }) {
           {expanded && job.description && (
             <p className="text-[11px] text-slate-500 mt-2 leading-relaxed whitespace-pre-wrap">{job.description}</p>
           )}
+          {expanded && <JobIntelPanel jobId={job.id} />}
         </div>
         <div className="flex flex-col gap-1.5 shrink-0 items-end">
           {job.application_url && (

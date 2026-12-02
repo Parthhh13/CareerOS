@@ -48,3 +48,46 @@ export interface JobsSummary {
 export interface JobDetail {
   job: Job;
 }
+
+export interface FitScore {
+  overall: number;
+  recommendation: string;
+  dimensions: {
+    technical: number;
+    experience: number;
+    location: number;
+    salary: number;
+    domain: number;
+  };
+  llm_technical?: number | null;
+  evidence_used?: number[];
+  strengths?: { text: string; evidence_topic?: string }[];
+  gaps?: { text: string; hard?: boolean }[];
+  reason?: string | null;
+  prompt_version?: string;
+}
+
+export interface JDAnalysisData {
+  is_ai_role: boolean;
+  ai_confidence: number;
+  role_summary?: string | null;
+  must_have?: { requirement: string; category?: string }[];
+  preferred?: { requirement: string; category?: string }[];
+  hidden_priorities?: string[];
+  tech_stack?: string[];
+  seniority?: string | null;
+  domain?: string | null;
+  yoe_min?: number | null;
+  yoe_max?: number | null;
+  interview_topics?: string[];
+  suspicious?: string[];
+}
+
+export interface EnrichResult {
+  job_id: number;
+  analyzed: boolean;
+  scored: boolean;
+  overall?: number | null;
+  recommendation?: string | null;
+  error?: string;
+}

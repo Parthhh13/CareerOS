@@ -11,7 +11,7 @@ scheduler = AsyncIOScheduler(timezone="Asia/Kolkata")
 
 
 async def _scheduled_discovery() -> None:
-    """Daily 8:30 AM IST discovery run, audit-logged."""
+    """Daily 8:30 AM IST discovery run + auto-enrich NEW jobs, audit-logged."""
     from app.core.logging import new_trace_id, set_trace_id
 
     set_trace_id(new_trace_id())
@@ -25,6 +25,21 @@ async def _scheduled_discovery() -> None:
         results={k: v for k, v in stats.items() if k != "errors"},
     )
     log.info("scheduled_discovery_complete", new_jobs=stats["new_jobs"])
+
+    # auto-enrich NEW jobs (Sprint 4): JD analysis + fit scoring
+    try:
+        from app.database.models.user import User as _User
+        from app.db.session import get_session_factory
+        from app.workflows.job_search.intelligence import enrich_feed
+        from sqlalchemy import select as _sel
+
+        async with get_session_factory() as db:
+            user = (await db.execute(_sel(_User).where(_User.username == "parth"))).scalar_one_or_none()
+        if user:
+            enrich_stats = await enrich_feed(user, statuses=["NEW"], limit=30)
+            log.info("scheduled_enrich_complete", **{k: v for k, v in enrich_stats.items() if k != "results"})
+    except Exception as e:  # noqa: BLE001
+        log.warning("scheduled_enrich_failed", error=str(e))
 
 
 def start_scheduler(schedule: str = "08:30") -> None:

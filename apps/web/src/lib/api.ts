@@ -88,6 +88,18 @@ export const api = {
       method: "POST",
       body: JSON.stringify({}),
     }),
+  enrichJob: (jobId: number, force = false) =>
+    request<import("./jobTypes").EnrichResult>(`/api/intelligence/jobs/${jobId}/enrich?force=${force}`, {
+      method: "POST",
+    }),
+  getScore: (jobId: number) =>
+    request<{ score: import("./jobTypes").FitScore | null }>(`/api/intelligence/jobs/${jobId}/score`),
+  getAnalysis: (jobId: number) =>
+    request<{ analysis: import("./jobTypes").JDAnalysisData | null }>(`/api/intelligence/jobs/${jobId}/analysis`),
+  getExplanation: (jobId: number) =>
+    request<{ explanation: { score: FitScore | null; role_summary?: string | null; hidden_priorities?: string[]; reason?: string | null } }>(
+      `/api/intelligence/jobs/${jobId}/explain`
+    ),
 
   // career brain (auth)
   getProfile: () => request<{ profile: import("./types").CandidateProfile | null }>("/api/career/profile"),

@@ -166,7 +166,7 @@ TITLE_AI_SIGNALS = [
 ]
 
 DESC_AI_SIGNALS = [
-    "machine learning", "deep learning", " llm", "llms", "genai", "generative ai",
+    "machine learning", "deep learning", "llm", "llms", "genai", "generative ai",
     "rag", "retrieval", "nlp", "natural language", "computer vision", "pytorch",
     "tensorflow", "neural network", "ai/ml", "ml models", "ai models",
     "prompt engineering", "langchain", "langgraph", "agentic", "chatbot",

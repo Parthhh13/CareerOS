@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_user
 from app.core.audit import audit
 from app.core.logging import new_trace_id, set_trace_id
+from app.database.models.intelligence import JobScore
 from app.database.models.jobs import Job, JobSource
 from app.database.models.user import User
 from app.db.session import get_session
@@ -26,6 +27,7 @@ async def list_jobs(
     posted_within_days: int | None = None,
     ai_only: bool = True,
     max_yoe: float | None = None,
+    sort: str = "posted",
     page: int = 1,
     page_size: int = 25,
     user: User = Depends(get_current_user),
@@ -69,7 +71,27 @@ async def list_jobs(
             .limit(page_size)
         )
     ).scalars().all()
-    return {"jobs": [_job_dict(j) for j in rows], "total": total, "page": page, "page_size": page_size}
+
+    # attach fit scores (Sprint 4) — sorted by fit when sort=fit
+    scores = {}
+    if rows:
+        score_rows = (
+            await db.execute(
+                select(JobScore).where(
+                    JobScore.user_id == user.id,
+                    JobScore.job_id.in_([j.id for j in rows]),
+                )
+            )
+        ).scalars().all()
+        scores = {s.job_id: s.overall for s in score_rows}
+
+    jobs_out = [_job_dict(j) for j in rows]
+    for job_out in jobs_out:
+        job_out["fit_score"] = scores.get(job_out["id"])
+    if sort == "fit":
+        jobs_out.sort(key=lambda x: (x["fit_score"] is not None, x["fit_score"] or 0), reverse=True)
+
+    return {"jobs": jobs_out, "total": total, "page": page, "page_size": page_size}
 
 
 @router.get("/summary")
