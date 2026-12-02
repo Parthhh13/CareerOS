@@ -4,7 +4,7 @@ import ChatPane from "./components/ChatPane";
 import StatCards from "./components/StatCards";
 import ProfileTab from "./components/ProfileTab";
 import JobsTab from "./components/JobsTab";
-import ResumeImport from "./components/ResumeImport";
+import ResumeTab from "./components/ResumeTab";
 import LoginScreen from "./components/LoginScreen";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { api, type Health, type Summary, type ToolInfo } from "./lib/api";
@@ -52,9 +52,7 @@ function Shell() {
         {active === "brain" ? (
           <ProfileTab key={profileKey} />
         ) : active === "resume" ? (
-          <div className="flex-1 overflow-y-auto p-6">
-            <ResumeImport onImported={() => setProfileKey((k) => k + 1)} />
-          </div>
+          <ResumeTab />
         ) : active === "jobs" || active === "jobsearch" ? (
           <JobsTab />
         ) : (

@@ -98,6 +98,10 @@ export const api = {
     request<{ run: { id: number; status: string; output: { message?: string } | null; error: string | null }; events: unknown[] }>(
       `/api/agent/runs/${runId}`
     ),
+  getResumeVersion: (versionId: number) =>
+    request<{ version: { id: number; label: string; ats_score: number | null; content: import("./types").TailoredContent } }>(`/api/resumes/${versionId}`),
+  getResumeDiff: (versionId: number) =>
+    request<{ diff: { changes: Record<string, unknown>[] } }>(`/api/resumes/${versionId}/diff`),
 
   // jobs (auth)
   jobsFeed: (queryString: string) =>
@@ -158,5 +162,20 @@ export const api = {
     request<{ committed: Record<string, number> }>("/api/resume/commit", {
       method: "POST",
       body: JSON.stringify(drafts),
+    }),
+
+  // resume tailoring (auth)
+  tailorResume: (jobId: number, force = false) =>
+    request<{
+      version: { id: number; label: string; ats_score: number; file_path: string; content: import("./types").TailoredContent; evidence_used: number[] };
+      diff: { changes: Record<string, unknown>[] };
+      message: string;
+    }>(`/api/resumes/tailor/${jobId}`, { method: "POST", body: JSON.stringify({ force }) }),
+  listResumeVersions: () =>
+    request<{ versions: { id: number; label: string; job_id: number | null; ats_score: number | null; file_path: string | null; created_at: string }[] }>(`/api/resumes`),
+  coverNote: (jobId: number, tone = "confident", force = false) =>
+    request<{ cover_note: { id: number; content: string; tone: string } }>(`/api/resumes/cover-note/${jobId}`, {
+      method: "POST",
+      body: JSON.stringify({ tone, force }),
     }),
 };

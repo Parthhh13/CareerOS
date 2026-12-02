@@ -137,3 +137,13 @@ export interface CommitDrafts {
   education?: Record<string, unknown>[];
   evidence?: Record<string, unknown>[];
 }
+
+export interface TailoredContent {
+  summary?: string;
+  skills?: Record<string, string[]>;
+  experience?: { employer: string; title: string; dates: string; location?: string | null; bullets: string[] }[];
+  projects?: { name: string; tech?: string[]; bullets: string[] }[];
+  certifications?: string[];
+  education?: { institution: string; degree: string; field?: string | null; years?: string }[];
+  changes?: { section: string; what?: string }[];
+}

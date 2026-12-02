@@ -12,6 +12,7 @@ from app.api.routes.career import router as career_router
 from app.api.routes.intelligence import router as intelligence_router
 from app.api.routes.jobs import router as jobs_router
 from app.api.routes.resume_import import router as resume_router
+from app.api.routes.resumes import router as resumes_router
 from app.core.config import get_settings
 from app.core.logging import get_logger, setup_logging
 from app.core.models import LLMClient, ModelRouter
@@ -172,6 +173,7 @@ def create_app() -> FastAPI:
     app.include_router(jobs_router, prefix="/api")
     app.include_router(intelligence_router, prefix="/api")
     app.include_router(resume_router, prefix="/api")
+    app.include_router(resumes_router, prefix="/api")
     return app
 
 
